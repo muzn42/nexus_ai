@@ -26,7 +26,7 @@ _ERRORS = [
     (("failed to connect", "cannot connect", "no route to host", "connection refused",
       "timed out", "unable to connect"),
      "TV bulunamadı: TV ile bilgisayar aynı ağda mı, IP adresi doğru mu? TV'de hata ayıklama açık mı?"),
-    (("unauthorized",),
+    (("unauthorized", "failed to authenticate"),
      "TV'de çıkan 'hata ayıklamaya izin ver' sorusunu onaylayın (gerekirse 'Her zaman izin ver')."),
     (("wrong password", "failed to pair", "pairing failed", "failed:"),
      "Eşleştirme kodu yanlış ya da süresi doldu. TV'de yeni kod alıp tekrar deneyin."),
@@ -34,6 +34,9 @@ _ERRORS = [
      "TV'deki eski sürümü kaldırıp tekrar deneyin (TV Ayarlar > Uygulamalar > NEXUS TV > Kaldır)."),
     (("no devices", "device offline", "device not found", "not found"),
      "TV bağlı değil. Önce 'Bağlan' adımını yapın."),
+    (("install_failed_verification_failure", "install_failed_user_restricted"),
+     "TV kurulumu engelledi (Play Protect). TV'de çıkan uyarıda 'Yine de yükle'yi seçin ya da "
+     "TV Ayarlar > Uygulamalar > Güvenlik'te bilinmeyen uygulamalara izin verip tekrar deneyin."),
     (("install_failed_insufficient_storage",),
      "TV'de yeterli boş alan yok."),
 ]

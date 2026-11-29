@@ -62,7 +62,9 @@ class TvSetupWindow(FramelessWindow):
         grid = QGridLayout()
         self.ip_edit = QLineEdit()
         self.ip_edit.setPlaceholderText("örn. 192.168.1.40")
-        self.conn_port_edit = QLineEdit("5555")
+        # Android 11+ kablosuz hata ayıklamada bağlantı portu her seferinde rastgeledir → hazır doldurulmaz
+        self.conn_port_edit = QLineEdit()
+        self.conn_port_edit.setPlaceholderText("kablosuz hata ayıklama ekranındaki port (eski TV: boş = 5555)")
         self.pair_port_edit = QLineEdit()
         self.pair_port_edit.setPlaceholderText("eşleştirme ekranındaki port")
         self.pair_code_edit = QLineEdit()
@@ -166,9 +168,13 @@ class TvSetupWindow(FramelessWindow):
         if not ip:
             return
         pport, code = self._int(self.pair_port_edit), self.pair_code_edit.text().strip()
-        cport = self._int(self.conn_port_edit, 5555)
+        cport = self._int(self.conn_port_edit)
         if not pport or not code:
             self._say(False, "Eşleştirme portu ve kodu gerekli (TV'deki 'Eşleştirme koduyla cihaz eşleştir' ekranı).")
+            return
+        if not cport:
+            self._say(False, "Bağlantı portu gerekli: TV'deki 'Kablosuz hata ayıklama' ekranında "
+                             "'IP adresi ve bağlantı noktası' satırındaki ':' sonrası sayı.")
             return
 
         def fn():

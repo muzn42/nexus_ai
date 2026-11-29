@@ -130,3 +130,27 @@ def test_wizard_without_apk_blocks_install():
     assert not any(c[0] == "install" for c in adb.calls)
     assert "APK" in w.result_view.toPlainText()
     w.close()
+
+
+def test_pair_connect_port_not_prefilled_and_required():
+    # Android 11+ kablosuz hata ayıklamada bağlantı portu rastgeledir; 5555 hazır gelirse eşleşme sonrası "TV bulunamadı" çıkar
+    from ui.qt.tv_setup_window import TvSetupWindow
+    adb = FakeAdb()
+    w = TvSetupWindow(adb=adb, apk_path="x.apk", run_sync=True)
+    assert w.conn_port_edit.text() == ""
+    w.ip_edit.setText("192.168.1.40")
+    w.pair_port_edit.setText("37011")
+    w.pair_code_edit.setText("123456")
+    w._on_pair_connect()
+    assert adb.calls == [] and "Bağlantı portu" in w.result_view.toPlainText()
+    w.close()
+
+
+def test_legacy_connect_defaults_to_5555():
+    from ui.qt.tv_setup_window import TvSetupWindow
+    adb = FakeAdb()
+    w = TvSetupWindow(adb=adb, apk_path="x.apk", run_sync=True)
+    w.ip_edit.setText("192.168.1.40")
+    w._on_connect_legacy()
+    assert ("connect", "192.168.1.40", 5555) in adb.calls
+    w.close()

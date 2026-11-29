@@ -110,3 +110,15 @@ def test_no_adb_gives_turkish_error(tmp_path, monkeypatch):
     t = AdbTool(runner=FakeRunner(), root=str(tmp_path / "yok"))
     res = t.connect("192.168.1.40")
     assert not res.ok and "adb" in res.message_tr.lower()
+
+
+def test_first_connect_auth_prompt_message():
+    r = FakeRunner([(1, "failed to authenticate to 192.168.1.40:5555")])
+    res = _tool(r, serial=None).connect("192.168.1.40")
+    assert not res.ok and "izin ver" in res.message_tr
+
+
+def test_play_protect_block_message():
+    r = FakeRunner([(1, "Failure [INSTALL_FAILED_VERIFICATION_FAILURE]")])
+    res = _tool(r).install("x.apk")
+    assert not res.ok and "Play Protect" in res.message_tr
