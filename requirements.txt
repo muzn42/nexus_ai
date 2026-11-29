@@ -30,3 +30,4 @@ argostranslate>=1.9.0
 # Ağ ve Yardımcı Araçlar
 requests>=2.31.0
 pypdf>=3.17.0
+psutil>=5.9
