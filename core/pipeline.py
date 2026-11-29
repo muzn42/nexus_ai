@@ -194,6 +194,10 @@ class TranslationPipeline:
         return self._frozen
 
     @property
+    def is_paused(self) -> bool:
+        return self._pause.is_set()
+
+    @property
     def is_running(self) -> bool:
         return bool(self._thread and self._thread.is_alive() and not self._pause.is_set())
 
@@ -870,9 +874,13 @@ class TranslationPipeline:
     def _maybe_update_content_rect(self, frame, now: float = None):
         """~2 sn'de bir kareden içerik dikdörtgenini ölçer (TV köprüsü için; hata hattı durdurmaz)."""
         now = time.time() if now is None else now
-        if self.content_rect is not None and now - self._last_content_rect_ts < 2.0:
+        shape = getattr(frame, "shape", None)
+        shape = tuple(shape[:2]) if shape is not None else None
+        same_size = shape == getattr(self, "_content_rect_shape", None)
+        if self.content_rect is not None and same_size and now - self._last_content_rect_ts < 2.0:
             return
         self._last_content_rect_ts = now
+        self._content_rect_shape = shape
         try:
             from core.tv_protocol import detect_content_rect
             self.content_rect = detect_content_rect(frame)

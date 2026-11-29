@@ -20,33 +20,34 @@ _DEFAULT_FG = (255, 255, 255)
 
 # ------------------------------------------------------------------ geometri
 def detect_content_rect(frame_bgr, thresh: int = 16) -> tuple:
-    """Karedeki siyah bantları (letterbox/pillarbox) atıp görüntü alanını (x, y, w, h) döner.
+    """Chiaki penceresinde PS5 görüntüsünün (16:9) kapladığı alanı (x, y, w, h) döner.
 
-    Bant yoksa, kare boşsa ya da sahne çok karanlıksa (bulunan alan < %30) tüm kare döner.
+    PS5 akışı her zaman 16:9'dur ve Chiaki en-boy oranını korur; bu yüzden alan geometrik
+    olarak hesaplanır (karenin içine sığan en büyük ortalanmış 16:9 dikdörtgen). Piksel
+    kontrolü yalnızca o konumlardaki bantların gerçekten karanlık olduğunu doğrular.
+      - Kare zaten ~16:9 ise (±%2) tüm kare: oyunun kendi sinematik bantları ya da karanlık
+        gökyüzü ASLA bant sayılmaz.
+      - Beklenen bant bölgeleri karanlık değilse (Chiaki uzat/yakınlaştır modu) tüm kare.
     """
     if frame_bgr is None or not getattr(frame_bgr, "size", 0):
         return (0, 0, 0, 0)
     h, w = frame_bgr.shape[:2]
     full = (0, 0, int(w), int(h))
-    try:
-        import cv2
-        gray = cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2GRAY) if frame_bgr.ndim == 3 else frame_bgr
-        f = 4
-        small = cv2.resize(gray, (max(1, w // f), max(1, h // f)), interpolation=cv2.INTER_AREA)
-    except Exception:
+    if w * 9 > h * 16:          # pencere 16:9'dan geniş → sağ/sol bant
+        cw, ch = int(round(h * 16 / 9)), int(h)
+    else:                       # pencere 16:9'dan uzun → üst/alt bant
+        cw, ch = int(w), int(round(w * 9 / 16))
+    if abs(cw - w) <= 0.02 * w and abs(ch - h) <= 0.02 * h:
         return full
-    rows = np.where(small.mean(axis=1) > thresh)[0]
-    cols = np.where(small.mean(axis=0) > thresh)[0]
-    if rows.size == 0 or cols.size == 0:
-        return full
-    sx = w / small.shape[1]
-    sy = h / small.shape[0]
-    x1, x2 = int(round(cols[0] * sx)), int(round((cols[-1] + 1) * sx))
-    y1, y2 = int(round(rows[0] * sy)), int(round((rows[-1] + 1) * sy))
-    x2, y2 = min(x2, w), min(y2, h)
-    if (x2 - x1) * (y2 - y1) < 0.30 * w * h:
-        return full
-    return (x1, y1, x2 - x1, y2 - y1)
+    cx, cy = (w - cw) // 2, (h - ch) // 2
+    if cy > 0:
+        bars = [frame_bgr[:cy], frame_bgr[cy + ch:]]
+    else:
+        bars = [frame_bgr[:, :cx], frame_bgr[:, cx + cw:]]
+    for bar in bars:
+        if bar.size and float(bar.mean()) > thresh:
+            return full
+    return (int(cx), int(cy), int(cw), int(ch))
 
 
 def normalize_bbox(bbox: tuple, content_rect: tuple) -> tuple:

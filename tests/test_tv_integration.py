@@ -117,12 +117,43 @@ def test_freeze_forwarded(ctl):
 def test_pipeline_content_rect_throttled():
     from core.pipeline import TranslationPipeline
     p = TranslationPipeline(ocr_engine=None, translation_engine=None, settings={}, callbacks={})
-    img = np.zeros((720, 1280, 3), np.uint8)
-    img[60:660] = 120
+    img = np.zeros((840, 1280, 3), np.uint8)
+    img[60:780] = 120
     p._maybe_update_content_rect(img, now=100.0)
-    assert p.content_rect is not None and abs(p.content_rect[1] - 60) <= 2
-    img2 = np.full((720, 1280, 3), 120, np.uint8)
+    assert p.content_rect == (0, 60, 1280, 720)
+    img2 = np.full((840, 1280, 3), 120, np.uint8)        # aynı boyut, bant yok (uzat modu)
     p._maybe_update_content_rect(img2, now=101.0)      # 2 sn dolmadı → değişmez
-    assert abs(p.content_rect[1] - 60) <= 2
+    assert p.content_rect == (0, 60, 1280, 720)
     p._maybe_update_content_rect(img2, now=102.5)
+    assert p.content_rect == (0, 0, 1280, 840)
+
+
+def test_content_rect_recomputed_when_frame_size_changes():
+    from core.pipeline import TranslationPipeline
+    p = TranslationPipeline(ocr_engine=None, translation_engine=None, settings={}, callbacks={})
+    img = np.zeros((840, 1280, 3), np.uint8)
+    img[60:780] = 120
+    p._maybe_update_content_rect(img, now=100.0)
+    assert p.content_rect == (0, 60, 1280, 720)
+    p._maybe_update_content_rect(np.full((720, 1280, 3), 120, np.uint8), now=100.5)  # boyut değişti
     assert p.content_rect == (0, 0, 1280, 720)
+
+
+def test_rect_not_fitting_frame_falls_back_to_full(ctl):
+    p = ctl._ensure_pipeline()
+    p.content_rect = (0, 60, 1280, 720)       # eski (büyük) pencereden kalma
+    ctl._on_boxes_ready([_box()], (0, 0), (1280, 720))
+    assert ctl.tv_bridge.boxes[-1][2] == (0, 0, 1280, 720)
+
+
+def test_late_boxes_in_subtitle_only_not_sent(ctl):
+    ctl.settings["patch_mode"] = "subtitle_only"
+    ctl._on_boxes_ready([_box()], (0, 0), (1280, 720))   # mod değiştikten sonra gelen geç dünya kutuları
+    assert ctl.tv_bridge.boxes[-1][0] == []
+
+
+def test_late_boxes_while_paused_not_sent(ctl):
+    p = ctl._ensure_pipeline()
+    p.pause()
+    ctl._on_boxes_ready([_box()], (0, 0), (1280, 720))
+    assert ctl.tv_bridge.boxes[-1][0] == []

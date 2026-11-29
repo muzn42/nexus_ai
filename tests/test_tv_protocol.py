@@ -50,19 +50,46 @@ def test_normalize_inside_content_rect():
 
 
 def test_content_rect_detects_letterbox():
-    r = detect_content_rect(_frame(top=60, bottom=60))
-    assert _close(r, (0, 60, 1280, 600)), r
+    # Chiaki penceresi 16:9'dan uzun → üst/alt siyah bant, içerik 1280x720
+    r = detect_content_rect(_frame(w=1280, h=840, top=60, bottom=60))
+    assert _close(r, (0, 60, 1280, 720)), r
 
 
 def test_content_rect_follows_letterbox_change():
-    r1 = detect_content_rect(_frame(left=160, right=160))
-    assert _close(r1, (160, 0, 960, 720)), r1
+    # pencere genişledi (pillarbox), sonra tekrar 16:9 oldu
+    r1 = detect_content_rect(_frame(w=1600, h=720, left=160, right=160))
+    assert _close(r1, (160, 0, 1280, 720)), r1
     r2 = detect_content_rect(_frame())
     assert _close(r2, (0, 0, 1280, 720)), r2
 
 
 def test_content_rect_dark_scene_falls_back_to_full():
     assert detect_content_rect(np.zeros((720, 1280, 3), np.uint8)) == (0, 0, 1280, 720)
+
+
+def test_in_game_letterbox_is_not_chiaki_bars():
+    # 16:9 karede oyunun kendi sinematik bantları (92 px) → içerik yine tüm kare
+    r = detect_content_rect(_frame(top=92, bottom=92))
+    assert r == (0, 0, 1280, 720), r
+
+
+def test_dark_top_region_is_not_a_bar():
+    # gece sahnesi: üst 200 satır siyah gökyüzü → tüm kare
+    img = _frame()
+    img[:200] = 0
+    assert detect_content_rect(img) == (0, 0, 1280, 720)
+
+
+def test_dark_scene_in_letterboxed_window_keeps_geometry():
+    # 16:9 olmayan pencerede sahne de karanlıksa geometrik 16:9 alan kullanılır
+    r = detect_content_rect(np.zeros((840, 1280, 3), np.uint8))
+    assert _close(r, (0, 60, 1280, 720)), r
+
+
+def test_stretched_window_without_bars_uses_full_frame():
+    # Chiaki "uzat/yakınlaştır" modunda bant yok → tüm kare
+    r = detect_content_rect(_frame(w=1280, h=840))
+    assert r == (0, 0, 1280, 840), r
 
 
 def test_build_messages_skips_proper_nouns_and_empty():

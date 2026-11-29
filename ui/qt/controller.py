@@ -228,12 +228,15 @@ class Controller(QObject):
 
     def _on_boxes_ready(self, boxes, origin, frame_size):
         if self.tv_bridge:
+            mode = self.settings.get("patch_mode", "full_patch")
+            fw, fh = (tuple(frame_size or ()) + (0, 0))[:2]
             rect = getattr(self.pipeline, "content_rect", None) if self.pipeline else None
-            if not rect:
-                fw, fh = (tuple(frame_size) + (0, 0))[:2] if frame_size else (0, 0)
-                rect = (0, 0, int(fw), int(fh))
-            self.tv_bridge.publish_boxes(boxes, self.settings.get("patch_mode", "full_patch"),
-                                         rect, int(self.settings.get("chameleon_opacity", 78)))
+            if not rect or rect[0] + rect[2] > fw or rect[1] + rect[3] > fh:
+                rect = (0, 0, int(fw), int(fh))    # yeniden boyutlanmış pencereden kalma alan
+            # Mod değiştikten / duraklatıldıktan sonra biten geç dünya çevirileri TV'ye gitmesin
+            late = mode == "subtitle_only" or bool(self.pipeline and self.pipeline.is_paused)
+            self.tv_bridge.publish_boxes([] if late else boxes, mode, rect,
+                                         int(self.settings.get("chameleon_opacity", 78)))
             if not self.settings.get("tv_pc_overlay", True):
                 return
         if not boxes and (self.patch_overlay is None or not self.patch_overlay.isVisible()):
