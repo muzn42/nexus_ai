@@ -62,7 +62,7 @@ def test_defaults_present():
 
 def test_bridge_disabled_by_default(monkeypatch):
     monkeypatch.setattr(SettingsManager, "save", staticmethod(lambda s: None))
-    monkeypatch.setattr(SettingsManager, "load", staticmethod(lambda: dict(DEFAULT_SETTINGS)))
+    monkeypatch.setattr(SettingsManager, "load", staticmethod(lambda: {**DEFAULT_SETTINGS, "db_path": ""}))
     from ui.qt.controller import Controller
     assert Controller().tv_bridge is None
 
