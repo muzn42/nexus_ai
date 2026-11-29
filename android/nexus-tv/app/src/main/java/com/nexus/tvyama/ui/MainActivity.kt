@@ -98,7 +98,11 @@ class MainActivity : Activity() {
         col.addView(note("İpucu: TV'nin görüntü ayarlarında PS5 girişi için 'Ekran boyutu: Tam piksel / Just Scan' seçin; " +
             "böylece yazılar oyundaki yerine tam oturur. Başlattıktan sonra PS5'in HDMI girişine geçin."))
 
-        setContentView(ScrollView(this).apply { addView(col) })
+        setContentView(ScrollView(this).apply {
+            setBackgroundColor(Color.parseColor("#0E1116"))
+            isFillViewport = true
+            addView(col)
+        })
         startBtn.requestFocus()
     }
 

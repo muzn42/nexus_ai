@@ -5,8 +5,6 @@ import android.net.wifi.WifiManager
 import android.util.Log
 import com.nexus.tvyama.proto.parseBeacon
 import java.net.DatagramPacket
-import java.net.DatagramSocket
-import java.net.InetSocketAddress
 import java.net.SocketTimeoutException
 
 /** PC'nin UDP beacon'ını (varsayılan 47821) dinleyip bulunan bilgisayarı bildirir. */
@@ -39,12 +37,7 @@ class Discovery(
 
     private fun loop() {
         val sock = try {
-            DatagramSocket(null).apply {
-                reuseAddress = true
-                broadcast = true
-                soTimeout = 1000
-                bind(InetSocketAddress(port))
-            }
+            openBeaconSocket(port)   // dikkat: apply{} içinde 'port' soketin kendi özelliğine (-1) çözülüyordu
         } catch (e: Exception) {
             Log.e(TAG, "Keşif soketi açılamadı: ${e.message}")
             return
