@@ -118,7 +118,11 @@ DEFAULT_SETTINGS = {
     # Canlı Yama (v3 In-Place)
     "patch_mode": "full_patch",       # full_patch | hybrid | subtitle_only
     "auto_subtitle_detect": True,
-    "chameleon_opacity": 78,          # Bukalemun maske opaklığı (%)
+    "chameleon_opacity": 78,
+    # TV köprüsü (NEXUS TV → Google TV yama katmanı)
+    "tv_bridge_enabled": False,
+    "tv_bridge_port": 47820,
+    "tv_pc_overlay": True,          # TV'ye gönderirken PC ekranında da yama çiz          # Bukalemun maske opaklığı (%)
     "auto_text_color": True,
     "noise_filter_enabled": True,
     "stabilization_frames": 2,

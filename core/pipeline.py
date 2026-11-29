@@ -72,6 +72,10 @@ class TranslationPipeline:
         self._frozen = False
         self._last_hybrid_sub = ""
 
+        # TV köprüsü: Chiaki penceresindeki siyah bantlar hariç görüntü alanı (x, y, w, h)
+        self.content_rect = None
+        self._last_content_rect_ts = 0.0
+
         # Altyazı öncelikli paralel çift hat durumu
         self._sub_mask = None
         self._last_sub_text = ""
@@ -286,6 +290,7 @@ class TranslationPipeline:
             if frame is None or not getattr(frame, "size", 0):
                 time.sleep(0.05)
                 continue
+            self._maybe_update_content_rect(frame)
 
             try:
                 stab = int(self.settings.get("stabilization_frames", 2) or 2)
@@ -862,6 +867,18 @@ class TranslationPipeline:
                 self.stats["last_text"] = ""
 
     # ------------------------------------------------------------ yardımcı
+    def _maybe_update_content_rect(self, frame, now: float = None):
+        """~2 sn'de bir kareden içerik dikdörtgenini ölçer (TV köprüsü için; hata hattı durdurmaz)."""
+        now = time.time() if now is None else now
+        if self.content_rect is not None and now - self._last_content_rect_ts < 2.0:
+            return
+        self._last_content_rect_ts = now
+        try:
+            from core.tv_protocol import detect_content_rect
+            self.content_rect = detect_content_rect(frame)
+        except Exception:
+            pass
+
     @staticmethod
     def _downscale_if_needed(frame, max_w: int):
         """Genişliği max_w üstündeyse küçültür ve ters ölçek çarpanını döner."""

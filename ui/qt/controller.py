@@ -12,7 +12,7 @@ import threading
 
 from PySide6.QtCore import QObject, Signal
 
-from core.config_manager import DATA_DIR, ConfigManager, SettingsManager
+from core.config_manager import APP_VERSION, DATA_DIR, ConfigManager, SettingsManager
 from core.db_catalog import DictionaryLibrary, ensure_seed_catalog
 from core.db_manager import AutoLearnDB, DBManager
 from core.ocr_engine import OCREngine
@@ -57,6 +57,12 @@ class Controller(QObject):
         self._hotkey_stop = threading.Event()
 
         self.boxes_ready.connect(self._on_boxes_ready)
+
+        # TV köprüsü (Google TV yama katmanı)
+        self.tv_bridge = None
+        self.text_ready.connect(self._on_text_for_tv)
+        self.freeze_changed.connect(self._on_freeze_for_tv)
+        self.apply_tv_bridge()
 
     # ------------------------------------------------------------ motorlar
     def _build_ocr(self) -> OCREngine:
@@ -125,6 +131,48 @@ class Controller(QObject):
             self.pipeline.update_settings(self.settings)
         if self.patch_overlay and key in ("font_family", "chameleon_opacity", "auto_text_color"):
             self.patch_overlay.apply_settings(self.settings)
+        if key in ("tv_bridge_enabled", "tv_bridge_port"):
+            self.apply_tv_bridge()
+        if key == "tv_pc_overlay" and not value and self.patch_overlay:
+            self.patch_overlay.clear_boxes()
+            self.patch_overlay.hide()
+
+    # ------------------------------------------------------------ TV köprüsü
+    def apply_tv_bridge(self):
+        """Ayara göre TV köprüsünü başlatır / durdurur (port değişince yeniden başlatır)."""
+        from core.tv_bridge import TvBridge
+        enabled = bool(self.settings.get("tv_bridge_enabled", False))
+        port = int(self.settings.get("tv_bridge_port", 47820) or 47820)
+        cur = self.tv_bridge
+        if cur is not None and (not enabled or getattr(cur, "port", port) != port):
+            try:
+                cur.stop()
+            except Exception:
+                pass
+            self.tv_bridge = cur = None
+        if enabled and cur is None:
+            try:
+                b = TvBridge(port=port, app_version=APP_VERSION)
+                b.start()
+                self.tv_bridge = b
+                self.toast.emit(f"TV köprüsü açık (port {port})", "ok")
+            except OSError as e:
+                self.tv_bridge = None
+                self.toast.emit(f"TV köprüsü başlatılamadı (port {port}): {e}", "danger")
+
+    def _tv_clear(self):
+        if self.tv_bridge:
+            mode = self.settings.get("patch_mode", "full_patch")
+            self.tv_bridge.publish_boxes([], mode, (0, 0, 0, 0), int(self.settings.get("chameleon_opacity", 78)))
+            self.tv_bridge.publish_subtitle("", "")
+
+    def _on_text_for_tv(self, text, source):
+        if self.tv_bridge and self.settings.get("patch_mode", "full_patch") in ("hybrid", "subtitle_only"):
+            self.tv_bridge.publish_subtitle(text, source)
+
+    def _on_freeze_for_tv(self, active):
+        if self.tv_bridge:
+            self.tv_bridge.publish_freeze(bool(active))
 
     def style(self) -> dict:
         """HUD görünüm stili (ön ayar + ince ayarlar)."""
@@ -179,6 +227,15 @@ class Controller(QObject):
         return self.patch_overlay
 
     def _on_boxes_ready(self, boxes, origin, frame_size):
+        if self.tv_bridge:
+            rect = getattr(self.pipeline, "content_rect", None) if self.pipeline else None
+            if not rect:
+                fw, fh = (tuple(frame_size) + (0, 0))[:2] if frame_size else (0, 0)
+                rect = (0, 0, int(fw), int(fh))
+            self.tv_bridge.publish_boxes(boxes, self.settings.get("patch_mode", "full_patch"),
+                                         rect, int(self.settings.get("chameleon_opacity", 78)))
+            if not self.settings.get("tv_pc_overlay", True):
+                return
         if not boxes and (self.patch_overlay is None or not self.patch_overlay.isVisible()):
             return
         overlay = self.ensure_patch_overlay()
@@ -190,6 +247,7 @@ class Controller(QObject):
         if mode not in ("full_patch", "hybrid", "subtitle_only"):
             mode = "full_patch"
         self.set_setting("patch_mode", mode)
+        self._tv_clear()
         if mode == "subtitle_only" and self.patch_overlay:
             self.patch_overlay.clear_boxes()
             self.patch_overlay.hide()
@@ -261,6 +319,7 @@ class Controller(QObject):
     def pause(self):
         if self.pipeline:
             self.pipeline.pause()
+        self._tv_clear()
         if self.patch_overlay:
             self.patch_overlay.clear_boxes()
             self.patch_overlay.hide()
@@ -269,6 +328,7 @@ class Controller(QObject):
     def stop(self):
         if self.pipeline:
             self.pipeline.stop()
+        self._tv_clear()
         if self.patch_overlay:
             self.patch_overlay.clear_boxes()
             self.patch_overlay.hide()
@@ -386,6 +446,12 @@ class Controller(QObject):
         except Exception:
             pass
         self._hotkey_stop.set()
+        try:
+            if self.tv_bridge:
+                self.tv_bridge.stop()
+                self.tv_bridge = None
+        except Exception:
+            pass
         try:
             if self.pipeline and self.pipeline.source:
                 self.pipeline.source.release()
