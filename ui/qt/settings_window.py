@@ -6,6 +6,7 @@ Beş sekme, her biri tek konu:
   OCR       → model boyutu, işlem birimi
   Çeviri    → motor, dil, API anahtarları
   Kısayollar→ tuş atamaları
+  TV        → Google TV yama köprüsü, TV'ye kurulum, tanı raporu
   Hakkında  → sürüm, bağlantılar
 
 Tasarım ilkesi: her ayarın yanında ne işe yaradığını anlatan tek cümle.
@@ -55,6 +56,7 @@ class SettingsWindow(FramelessWindow):
         tabs.addTab(self._build_ocr_tab(), "OCR")
         tabs.addTab(self._build_translate_tab(), "Çeviri")
         tabs.addTab(self._build_hotkey_tab(), "Kısayollar")
+        tabs.addTab(self._build_tv_tab(), "TV")
         tabs.addTab(self._build_about_tab(), "Hakkında")
         self.content_lay.addWidget(tabs, 1)
 
@@ -721,6 +723,126 @@ class SettingsWindow(FramelessWindow):
             return
         self.c.set_setting(key, text)
         self._notify(f"Kısayol kaydedildi: {text.upper()}", "ok")
+
+    # ============================================================ TV
+    def _build_tv_tab(self):
+        from PySide6.QtCore import QTimer
+        page = QWidget()
+        lay = QVBoxLayout(page)
+        lay.setSpacing(S.MD)
+
+        card = Card("TV'ye yama gönder",
+                    "PS5 HDMI ile TV'ye bağlıyken, Chiaki görüntüsünden üretilen Türkçe "
+                    "yamalar ev ağı üzerinden TV'deki NEXUS TV uygulamasına gider.")
+        self.toggle_tv_bridge = ToggleRow(
+            "TV'ye yama gönder", "Açıkken TV uygulaması bu bilgisayarı ağda kendisi bulur.",
+            bool(self.c.settings.get("tv_bridge_enabled", False)))
+        self.toggle_tv_bridge.changed.connect(lambda v: self.c.set_setting("tv_bridge_enabled", bool(v)))
+        card.add(self.toggle_tv_bridge)
+
+        prow = QWidget()
+        ph = QHBoxLayout(prow)
+        ph.setContentsMargins(0, 0, 0, 0)
+        ph.addWidget(label("Port (TCP; keşif için bir fazlası UDP)"), 1)
+        self.tv_port_edit = QLineEdit(str(self.c.settings.get("tv_bridge_port", 47820)))
+        self.tv_port_edit.setMaximumWidth(120)
+        self.tv_port_edit.editingFinished.connect(self._on_tv_port)
+        ph.addWidget(self.tv_port_edit)
+        card.add(prow)
+
+        self.toggle_tv_pc_overlay = ToggleRow(
+            "PC ekranında da yama çiz", "Kapalıyken yamalar yalnızca TV'de görünür.",
+            bool(self.c.settings.get("tv_pc_overlay", True)))
+        self.toggle_tv_pc_overlay.changed.connect(lambda v: self.c.set_setting("tv_pc_overlay", bool(v)))
+        card.add(self.toggle_tv_pc_overlay)
+        lay.addWidget(card)
+
+        st = Card("Bağlı TV'ler")
+        self.tv_status = label("", size=9, wrap=True)
+        st.add(self.tv_status)
+        lay.addWidget(st)
+
+        sup = Card("Kurulum ve destek")
+        row = QHBoxLayout()
+        b1 = QPushButton("TV'ye Kur…")
+        b1.clicked.connect(self._open_tv_setup)
+        b2 = QPushButton("Tanı raporu oluştur")
+        b2.clicked.connect(self._make_tv_report)
+        row.addWidget(b1)
+        row.addWidget(b2)
+        sup.add_layout(row)
+        sup.add(label("Sorun olursa tanı raporunu (Masaüstüne düşen zip) gönderin. "
+                      "API anahtarlarınız rapora girmez.", "faint", size=9, wrap=True))
+        lay.addWidget(sup)
+        lay.addStretch(1)
+
+        self._tv_timer = QTimer(page)
+        self._tv_timer.setInterval(1000)
+        self._tv_timer.timeout.connect(self._refresh_tv_status)
+        self._tv_timer.start()
+        self._refresh_tv_status()
+        return page
+
+    def _on_tv_port(self):
+        try:
+            port = int(self.tv_port_edit.text().strip())
+            if not 1024 <= port <= 65000:
+                raise ValueError
+        except ValueError:
+            self._notify("Port 1024–65000 arasında bir sayı olmalı", "warn")
+            self.tv_port_edit.setText(str(self.c.settings.get("tv_bridge_port", 47820)))
+            return
+        if port != int(self.c.settings.get("tv_bridge_port", 47820)):
+            self.c.set_setting("tv_bridge_port", port)
+
+    def _refresh_tv_status(self):
+        b = getattr(self.c, "tv_bridge", None)
+        if b is None:
+            self.tv_status.setText("Köprü kapalı. Açmak için yukarıdaki anahtarı işaretleyin.")
+            return
+        st = b.stats()
+        if not st.get("listening"):
+            self.tv_status.setText(f"<span style='color:{C.DANGER}'>Köprü dinlemiyor (port {st.get('port')}).</span>")
+            return
+        clients = b.clients()
+        if not clients:
+            self.tv_status.setText(
+                f"Dinliyor (port {st.get('port')}). Henüz bağlı TV yok — TV'de NEXUS TV'yi açın. "
+                "TV 'bağlanılamadı' diyorsa Windows güvenlik duvarında NEXUS TV'ye özel ağ izni verin.")
+            return
+        lines = []
+        for cl in clients:
+            lat = cl.get("latency_ms")
+            lat_s = f"{lat:.0f} ms" if isinstance(lat, (int, float)) else "ölçülüyor"
+            line = f"• {cl.get('name') or cl.get('addr')} ({cl.get('addr')}) — gecikme {lat_s}"
+            if cl.get("protocol_ok") is False:
+                line += f" <span style='color:{C.WARN}'>— sürüm uyuşmuyor, ikisini de güncelleyin</span>"
+            lines.append(line)
+        self.tv_status.setText("<br>".join(lines))
+
+    def _tv_adb(self):
+        if getattr(self.c, "tv_adb", None) is None:
+            from core.tv_setup import AdbTool
+            self.c.tv_adb = AdbTool()
+        return self.c.tv_adb
+
+    def _open_tv_setup(self):
+        from core.config_manager import BASE_DIR
+        from core.tv_setup import find_apk
+        from ui.qt.tv_setup_window import TvSetupWindow
+        self._tv_setup_win = TvSetupWindow(adb=self._tv_adb(), apk_path=find_apk(BASE_DIR))
+        self._tv_setup_win.show()
+
+    def _make_tv_report(self):
+        import os
+        from core.tv_diagnostics import build_report
+        desk = os.path.join(os.path.expanduser("~"), "Desktop")
+        try:
+            path = build_report(self.c.settings, getattr(self.c, "tv_bridge", None),
+                                getattr(self.c, "tv_adb", None), desk)
+            self._notify(f"Tanı raporu kaydedildi: {path}", "ok")
+        except Exception as e:
+            self._notify(f"Tanı raporu oluşturulamadı: {e}", "danger")
 
     # ============================================================ HAKKINDA
     def _build_about_tab(self):
