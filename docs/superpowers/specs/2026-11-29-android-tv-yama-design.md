@@ -1,6 +1,16 @@
-﻿# NEXUS TV — Android TV / Google TV Yama Katmanı (Tasarım)
+# NEXUS TV — Android TV / Google TV Yama Katmanı (Tasarım)
 
-Tarih: 2026-11-29 · Durum: Onaylandı (2026-11-29; buzlu cam geri eklendi, test elde TV olmadan)
+Tarih: 2026-11-29 · Durum: Onaylandı (2026-11-29; ayrı uygulama NEXUS TV; buzlu cam geri eklendi, test elde TV olmadan)
+
+## 0. Ayrı uygulama (kullanıcı kararı, 2026-11-29)
+
+Bu iş **NEXUS AI'nin içine değil, ayrı bir program olarak** yapılır: **NEXUS TV**, klasör
+`D:\nexus-tv`, kendi git deposu. Kullanıcı mevcut NEXUS AI'yi (`D:\nexus2-anti`) oyun oynarken
+kullanmaya devam ediyor; o klasöre hiçbir şey yazılmaz. Gerekli kod (yakalama, OCR, çeviri, DB,
+tuş ikonları, arayüz) ve veriler (sözlük DB'leri, GTA 6 bağlam dosyaları) buraya kopyalanmıştır
+ve burada değiştirilir. Kimlik: `APP_NAME = "NEXUS TV"`, `%APPDATA%\NEXUS TV`, `NEXUS_TV_HOME`;
+ayarlar sıfırdan (anahtarlar boş), varsayılan sözlük `data/gta6_ceviri.db`. Aşağıdaki
+`core/...`, `ui/...`, `android/...` yolları NEXUS TV deposuna göredir.
 
 ## 1. Amaç ve neden
 

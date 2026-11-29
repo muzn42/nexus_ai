@@ -1,4 +1,4 @@
-﻿# Android TV / Google TV Yama Katmanı — Uygulama Planı
+# Android TV / Google TV Yama Katmanı — Uygulama Planı
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -11,6 +11,8 @@
 **Spec:** [docs/superpowers/specs/2026-11-29-android-tv-yama-design.md](../specs/2026-11-29-android-tv-yama-design.md)
 
 ## Global Constraints
+
+- Tüm iş **ayrı NEXUS TV deposunda** (`D:\nexus-tv`); `D:\nexus2-anti`'ye hiçbir şey yazılmaz. Testler: `.venv\Scripts\python.exe -m pytest tests`.
 
 - Kullanıcıyla, kod yorumlarında ve log mesajlarında Türkçe (AGENTS.md).
 - Protokol: TCP, satır başına bir UTF-8 JSON, `PROTOCOL_VERSION = 1`; TCP portu `47820`, UDP beacon `47821` (= port+1), beacon saniyede bir.
