@@ -8,7 +8,7 @@ Kullanım (depo kökünden veya herhangi bir yerden):
 
 Çıktı:
     packaging\dist\NEXUS TV\NEXUS TV.exe            (one-folder uygulama)
-    packaging\dist\NEXUS-AI-<tarih>-win64.zip       (arkadaşa gönderilecek dosya)
+    packaging\dist\NEXUS-TV-<tarih>-win64.zip       (arkadaşa gönderilecek dosya)
 
 Gereksinim: global Python 3.13 ortamında requirements.txt + paddlepaddle-gpu 3.4.0 (cu129)
 ve ~/.paddlex/official_models altında PP-OCRv6 tiny/small/medium det+rec modelleri.
@@ -18,7 +18,10 @@ param(
     [switch]$NoZip,
     [switch]$Clean,
     [switch]$WithDictionaries,
-    [string]$Python = "python"
+    [string]$Python = "python",
+    [switch]$NoApk,
+    [string]$JavaHome = "D:\android\jdk-17",
+    [string]$AndroidSdk = "D:\android\sdk"
 )
 $ErrorActionPreference = "Stop"
 $Pack = $PSScriptRoot
@@ -80,6 +83,28 @@ Copy-Item (Join-Path $Repo "assets") $App -Recurse -Force
 New-Item -ItemType Directory -Force (Join-Path $App "tools") | Out-Null
 Copy-Item (Join-Path $Repo "tools\setup_ps5_direct.bat") (Join-Path $App "tools") -Force
 Copy-Item (Join-Path $Pack "KURULUM.md") $App -Force
+Copy-Item (Join-Path $Pack "TV_KURULUM.md") $App -Force
+
+# 3b) TV uygulaması (APK) → <paket>\tv\nexus-tv.apk (TV'ye Kur sihirbazı buradan kurar)
+if (-not $NoApk) {
+    Step "TV uygulaması (APK) derleniyor"
+    $AndroidDir = Join-Path $Repo "android\nexus-tv"
+    if (-not (Test-Path (Join-Path $JavaHome "bin\java.exe"))) { throw "JDK 17 bulunamadı: $JavaHome (-JavaHome ile verin ya da -NoApk)" }
+    if (-not (Test-Path $AndroidSdk)) { throw "Android SDK bulunamadı: $AndroidSdk (-AndroidSdk ile verin ya da -NoApk)" }
+    $env:JAVA_HOME = $JavaHome
+    $env:ANDROID_HOME = $AndroidSdk
+    if (-not $env:GRADLE_USER_HOME) { $env:GRADLE_USER_HOME = Join-Path (Split-Path $AndroidSdk -Parent) "gradle-home" }
+    # İmza: NEXUS_TV_KEYSTORE (+ _PASS) ortam değişkenleri varsa sürüm imzası, yoksa debug imzası.
+    if (-not $env:NEXUS_TV_KEYSTORE) { Write-Warning "NEXUS_TV_KEYSTORE yok: APK debug imzasıyla imzalanacak (deneme için yeterli)." }
+    Push-Location $AndroidDir
+    try {
+        & (Join-Path $AndroidDir "gradlew.bat") --quiet ":core:test" ":app:assembleRelease"
+        if ($LASTEXITCODE) { throw "APK derlenemedi (çıkış $LASTEXITCODE)" }
+    } finally { Pop-Location }
+    $apk = Join-Path $AndroidDir "app\build\outputs\apk\release\app-release.apk"
+    New-Item -ItemType Directory -Force (Join-Path $App "tv") | Out-Null
+    Copy-Item $apk (Join-Path $App "tv\nexus-tv.apk") -Force
+}
 
 # 4) Sızıntı kontrolü: dağıtımda gerçek anahtar / kişisel dosya olmamalı
 Step "Güvenlik kontrolü"
@@ -95,7 +120,7 @@ Write-Host ("Klasör: {0}  ({1:N2} GB, {2:N1} dk)" -f $App, $sizeGB, $mins) -For
 # 5) Zip (Inno Setup kurulu değil → taşınabilir zip; çıkarıp exe'yi çalıştırmak yeterli)
 if (-not $NoZip) {
     Step "Zip oluşturuluyor"
-    $zip = Join-Path $Dist ("NEXUS-AI-{0}-win64.zip" -f (Get-Date -Format "yyyyMMdd"))
+    $zip = Join-Path $Dist ("NEXUS-TV-{0}-win64.zip" -f (Get-Date -Format "yyyyMMdd"))
     if (Test-Path $zip) { Remove-Item $zip -Force }
     $tar = Join-Path $env:SystemRoot "System32\tar.exe"
     if (Test-Path $tar) {
