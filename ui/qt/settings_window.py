@@ -836,14 +836,28 @@ class SettingsWindow(FramelessWindow):
 
     def _make_tv_report(self):
         import os
-        from core.tv_diagnostics import build_report
-        desk = os.path.join(os.path.expanduser("~"), "Desktop")
+        from PySide6.QtCore import QStandardPaths
+        from core import tv_diagnostics
+        # Gerçek Masaüstü (OneDrive yedeklemesinde %USERPROFILE%\OneDrive\Desktop olabilir)
+        desk = QStandardPaths.writableLocation(QStandardPaths.DesktopLocation) or             os.path.join(os.path.expanduser("~"), "Desktop")
         try:
-            path = build_report(self.c.settings, getattr(self.c, "tv_bridge", None),
-                                getattr(self.c, "tv_adb", None), desk)
+            path = tv_diagnostics.build_report(self.c.settings, getattr(self.c, "tv_bridge", None),
+                                               getattr(self.c, "tv_adb", None), desk)
             self._notify(f"Tanı raporu kaydedildi: {path}", "ok")
+            self._reveal(path)
         except Exception as e:
             self._notify(f"Tanı raporu oluşturulamadı: {e}", "danger")
+
+    @staticmethod
+    def _reveal(path: str):
+        """Dosyayı Gezgin'de seçili gösterir (kullanıcı nereye düştüğünü görsün)."""
+        import subprocess
+        import sys
+        if sys.platform == "win32":
+            try:
+                subprocess.Popen(["explorer", "/select,", path])
+            except OSError:
+                pass
 
     # ============================================================ HAKKINDA
     def _build_about_tab(self):

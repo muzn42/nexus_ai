@@ -154,3 +154,19 @@ def test_legacy_connect_defaults_to_5555():
     w._on_connect_legacy()
     assert ("connect", "192.168.1.40", 5555) in adb.calls
     w.close()
+
+
+def test_report_goes_to_real_desktop_and_is_revealed(ctl, monkeypatch, tmp_path):
+    # OneDrive yedeklemesinde gerçek Masaüstü %USERPROFILE%\OneDrive\Desktop'tur; ~/Desktop değil
+    from PySide6.QtCore import QStandardPaths
+    import core.tv_diagnostics as diag
+    from ui.qt.settings_window import SettingsWindow
+    seen = {}
+    monkeypatch.setattr(QStandardPaths, "writableLocation", staticmethod(lambda loc: str(tmp_path / "OneDrive" / "Desktop")))
+    monkeypatch.setattr(diag, "build_report", lambda s, b, a, out: seen.setdefault("out", out) and str(tmp_path / "r.zip"))
+    w = SettingsWindow(ctl)
+    monkeypatch.setattr(w, "_reveal", lambda p: seen.setdefault("revealed", p))
+    w._make_tv_report()
+    assert seen["out"] == str(tmp_path / "OneDrive" / "Desktop")
+    assert seen["revealed"] == str(tmp_path / "r.zip")
+    w.close()
