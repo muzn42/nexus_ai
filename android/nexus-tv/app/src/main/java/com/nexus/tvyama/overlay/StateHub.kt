@@ -38,6 +38,8 @@ fun LinkState.turkish(): String = when (this) {
     LinkState.SEARCHING -> "Bilgisayar aranıyor… (bilgisayardaki NEXUS TV'de Ayarlar > TV > 'TV'ye yama gönder' açık mı?)"
     LinkState.CONNECTING -> "Bağlanıyor…"
     LinkState.CONNECTED -> "Bağlı ✓"
-    LinkState.REFUSED -> "Bilgisayar bulundu ama bağlanılamadı — bilgisayarın güvenlik duvarında NEXUS TV'ye izin verin."
+    LinkState.REFUSED -> "Bilgisayar bulundu ama bağlanılamadı — bilgisayarın güvenlik duvarında NEXUS TV'ye izin verin " +
+        "ve Windows ağ profilinin 'Özel' olduğundan emin olun."
+    LinkState.UNREACHABLE -> "Bilgisayara ulaşılamıyor — NEXUS TV açık ve 'TV'ye yama gönder' işaretli mi? IP adresi doğru mu?"
     LinkState.LOST -> "Bağlantı koptu, yeniden deneniyor…"
 }

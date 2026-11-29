@@ -22,7 +22,8 @@ PS5 ──HDMI──────────────► TV (oyun, orijinal k
 3. NEXUS TV'de kaynak olarak **Chiaki penceresini** seçin. Pencere ekranda **görünür** kalmalı
    (küçültmeyin, üstüne başka pencere gelmesin; ikinci monitör ya da ekranın bir köşesi yeterli).
 4. **Ayarlar > TV > "TV'ye yama gönder"** işaretleyin.
-   Windows "Güvenlik duvarı" sorarsa **Özel ağlar** için **İzin ver** deyin.
+   Windows "Güvenlik duvarı" sorarsa **Özel ağlar** için **İzin ver** deyin. Ev ağınızın Windows'ta
+   **Özel** profilde olduğundan emin olun (Ayarlar > Ağ ve İnternet > bağlı ağ > Ağ profili türü).
 
 ## 2. TV'ye uygulamayı kurmak (bir kerelik, ~5 dakika)
 
@@ -57,7 +58,8 @@ NEXUS TV'de **Ayarlar > TV > "TV'ye Kur…"** sihirbazını açın ve sırayla:
 | TV'de gördüğünüz | Ne yapmalı |
 | :--- | :--- |
 | "Bilgisayar aranıyor…" | Bilgisayarda Ayarlar > TV > "TV'ye yama gönder" açık mı? TV ile bilgisayar aynı ağda mı? Olmazsa TV uygulamasına bilgisayarın IP adresini elle yazın. |
-| "Bilgisayar bulundu ama bağlanılamadı" | Windows güvenlik duvarında NEXUS TV'ye **özel ağ** izni verin. |
+| "Bilgisayar bulundu ama bağlanılamadı" | Windows güvenlik duvarında NEXUS TV'ye **özel ağ** izni verin ve Windows Ayarlar > Ağ ve İnternet'te bağlı ağın profilinin **Özel** olduğundan emin olun (Ortak ise izin işe yaramaz). |
+| "Bilgisayara ulaşılamıyor" | Bilgisayarda NEXUS TV açık ve "TV'ye yama gönder" işaretli mi? TV uygulamasına yazdığınız IP doğru mu? |
 | "İzin: YOK" | Bilgisayardaki "TV'ye Kur" sihirbazının 4. adımını tekrar çalıştırın. |
 | "Sürüm uyuşmuyor" | TV uygulamasını ve NEXUS TV'yi aynı paketten güncelleyin ("Kur ve başlat" tekrar). |
 | Yazılar yanlış yerde | TV'de "Tam piksel / Just Scan", sonra gerekirse **Hizala**. |

@@ -140,6 +140,7 @@ class OverlayService : Service(), BridgeClient.Listener {
 
     // ------------------------------------------------------------------ bağlantı
     private fun onDiscovered(host: String, port: Int, name: String) {
+        client?.noteBeacon(host)                        // bağlantı hatasını doğru yorumlamak için
         if (prefs.manualHost.isNotBlank()) return       // elle girilen adres öncelikli
         val c = client
         if (c != null && c.host == host && c.port == port && c.state != LinkState.SEARCHING) return
@@ -166,6 +167,7 @@ class OverlayService : Service(), BridgeClient.Listener {
             this, info,
         )
         client = c
+        if (pcName.isNotBlank()) c.noteBeacon(host)      // keşiften geldiysek yayın az önce duyuldu
         StateHub.update { it.copy(pcHost = "$host:$port", pcName = pcName) }
         c.connect(host, port)
     }

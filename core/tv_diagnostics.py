@@ -44,8 +44,8 @@ def _summary(bridge, clients: list, adb_info: dict) -> str:
             lines.append(f"- Son hata: {st['last_error']}")
         if not clients:
             lines.append("- Bağlı TV YOK. TV'de 'bilgisayar bulundu ama bağlanılamadı' yazıyorsa "
-                         "Windows güvenlik duvarında NEXUS TV'ye 'Özel ağ' izni verin; TV ile "
-                         "bilgisayar aynı ev ağında olmalı.")
+                         "Windows güvenlik duvarında NEXUS TV'ye 'Özel ağ' izni verin ve Windows ağ "
+                         "profilinin 'Özel' olduğundan emin olun; TV ile bilgisayar aynı ev ağında olmalı.")
         for c in clients:
             lat = c.get("latency_ms")
             lines.append(f"- TV: {c.get('name') or '?'} ({c.get('addr')}) uygulama {c.get('app_version') or '?'}, "

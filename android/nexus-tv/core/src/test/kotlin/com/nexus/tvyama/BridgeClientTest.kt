@@ -12,6 +12,7 @@ import org.junit.Test
 import java.io.BufferedReader
 import java.io.InputStreamReader
 import java.net.ConnectException
+import java.net.SocketTimeoutException
 import java.net.ServerSocket
 import java.net.Socket
 import java.util.concurrent.CopyOnWriteArrayList
@@ -75,19 +76,52 @@ class BridgeClientTest {
         assertTrue(rec.frames.last().boxes.isEmpty())           // ekran temizlendi
         assertEquals("", rec.subs.last())
         assertEquals(LinkState.LOST, c.state)
-        assertTrue(connects >= 2)                              // 2 sn sonra yeniden denendi
+        waitUntil { connects >= 2 }
+        assertTrue(connects >= 2)                              // 2 sn sonra yeniden denendi (ayrı thread)
         c.close()
         ss.close()
     }
 
     @Test
     fun discoveredButRefusedState() {
+        // PC'nin yayın sinyali duyuldu ama bağlantı kurulamıyor (güvenlik duvarı paketi sessizce düşürür → zaman aşımı)
         val rec = Rec()
-        val c = BridgeClient({ 0L }, { _, _ -> throw ConnectException("Connection refused") }, rec, emptyMap())
+        val c = BridgeClient({ 0L }, { _, _ -> throw SocketTimeoutException("connect timed out") }, rec, emptyMap())
+        c.noteBeacon("192.168.1.10", 0L)
         c.connect("192.168.1.10", 47820)
         waitUntil { c.tick(0L); c.state == LinkState.REFUSED }
         assertEquals(LinkState.REFUSED, c.state)
         c.close()
+    }
+
+    @Test
+    fun savedHostWithoutBeaconIsUnreachable() {
+        // Kayıtlı adres, yayın yok, PC köprüsü kapalı (bağlantı reddedildi) → "ulaşılamıyor", güvenlik duvarı DEĞİL
+        val rec = Rec()
+        val c = BridgeClient({ 0L }, { _, _ -> throw ConnectException("Connection refused") }, rec, emptyMap())
+        c.connect("192.168.1.10", 47820)
+        waitUntil { c.tick(0L); c.state == LinkState.UNREACHABLE }
+        assertEquals(LinkState.UNREACHABLE, c.state)
+        c.close()
+    }
+
+    @Test
+    fun silentDropClearsWithinAbout5s() {
+        // PC uykuya geçti / Wi-Fi gitti: bağlantı kapanmıyor, sadece mesaj gelmiyor
+        var now = 0L
+        val ss = serve(listOf("""{"type":"hello","v":1,"name":"PC"}""", frame), closeAfter = false)
+        val rec = Rec()
+        val c = BridgeClient({ now }, { h, p -> Socket(h, p) }, rec, emptyMap())
+        c.connect("127.0.0.1", ss.localPort)
+        waitUntil { c.tick(now); rec.frames.size == 1 }
+        assertEquals(1, rec.frames.size)
+        now = c.lastMessageAt + 4000; c.tick(now)
+        assertEquals(1, rec.frames.size)                       // 4 sn: henüz kopmuş sayılmaz
+        now = c.lastMessageAt + 4700
+        waitUntil { c.tick(now); rec.frames.size == 2 }
+        assertTrue(rec.frames.last().boxes.isEmpty())          // ~4.7 sn'de temizlendi (eskiden ~10 sn)
+        c.close()
+        ss.close()
     }
 
     @Test

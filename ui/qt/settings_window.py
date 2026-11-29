@@ -808,7 +808,8 @@ class SettingsWindow(FramelessWindow):
         if not clients:
             self.tv_status.setText(
                 f"Dinliyor (port {st.get('port')}). Henüz bağlı TV yok — TV'de NEXUS TV'yi açın. "
-                "TV 'bağlanılamadı' diyorsa Windows güvenlik duvarında NEXUS TV'ye özel ağ izni verin.")
+                "TV 'bağlanılamadı' diyorsa Windows güvenlik duvarında NEXUS TV'ye özel ağ izni verin "
+                "ve ağ profilinin 'Özel' olduğundan emin olun.")
             return
         lines = []
         for cl in clients:

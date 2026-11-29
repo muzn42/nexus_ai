@@ -9,11 +9,14 @@ import java.io.BufferedReader
 import java.io.IOException
 import java.io.InputStreamReader
 import java.io.OutputStream
-import java.net.ConnectException
 import java.net.Socket
 import java.util.concurrent.ConcurrentLinkedQueue
 
-enum class LinkState { SEARCHING, CONNECTING, CONNECTED, REFUSED, LOST }
+/**
+ * REFUSED: PC'nin yayın sinyali duyuldu ama bağlanılamıyor (çoğunlukla Windows güvenlik duvarı).
+ * UNREACHABLE: kayıtlı/elle girilen adrese ulaşılamıyor ve yayın da yok (NEXUS TV kapalı ya da IP yanlış).
+ */
+enum class LinkState { SEARCHING, CONNECTING, CONNECTED, REFUSED, UNREACHABLE, LOST }
 
 /**
  * PC köprüsüne bağlanan istemci.
@@ -22,7 +25,8 @@ enum class LinkState { SEARCHING, CONNECTING, CONNECTED, REFUSED, LOST }
  * içinde, çağıranın thread'inde olur (Android'de ana thread; testte sahte saat).
  *  - Bağlantı koparsa / reddedilirse 2 sn'de bir yeniden dener.
  *  - Kopukken 3 sn sonra ekranı temizler (eski yazı ekranda kalmasın).
- *  - Bağlıyken 7 sn hiç mesaj gelmezse (PC 2 sn'de bir ping atar) bağlantıyı kopmuş sayar.
+ *  - Bağlıyken 4.5 sn hiç mesaj gelmezse (PC saniyede bir ping atar) bağlantıyı kopmuş sayar;
+ *    temizleme süresi son mesajdan itibaren sayılır (sessiz kopmada da eski yazı kalmaz).
  */
 class BridgeClient(
     private val clock: () -> Long,
@@ -41,7 +45,7 @@ class BridgeClient(
     private sealed class Ev {
         class Connected(val gen: Int) : Ev()
         class Line(val gen: Int, val msg: Msg) : Ev()
-        class Closed(val gen: Int, val refused: Boolean) : Ev()
+        class Closed(val gen: Int, val connectFailed: Boolean) : Ev()
     }
 
     var state: LinkState = LinkState.SEARCHING
@@ -64,6 +68,7 @@ class BridgeClient(
     private var everConnected = false
     private var retryAt = Long.MAX_VALUE
     private var hasContent = false
+    private val beaconAt = HashMap<String, Long>()
     private var closed = false
 
     fun connect(host: String, port: Int) {
@@ -72,6 +77,9 @@ class BridgeClient(
         closed = false
         startConnect()
     }
+
+    /** Discovery bu adresten yayın duyduğunda çağırır (bağlantı hatasının yorumu için). */
+    fun noteBeacon(host: String, now: Long = clock()) { beaconAt[host] = now }
 
     fun close() {
         closed = true
@@ -102,10 +110,8 @@ class BridgeClient(
     private fun readerLoop(myGen: Int, h: String, p: Int) {
         val s = try {
             connector(h, p)
-        } catch (e: ConnectException) {
-            events.add(Ev.Closed(myGen, refused = true)); return
-        } catch (e: Exception) {
-            events.add(Ev.Closed(myGen, refused = false)); return
+        } catch (e: Exception) {   // reddedildi (RST) ya da zaman aşımı (güvenlik duvarı sessizce düşürür)
+            events.add(Ev.Closed(myGen, connectFailed = true)); return
         }
         if (myGen != gen) { try { s.close() } catch (_: IOException) {}; return }
         socket = s
@@ -123,7 +129,7 @@ class BridgeClient(
             }
         } catch (_: IOException) {
         }
-        events.add(Ev.Closed(myGen, refused = false))
+        events.add(Ev.Closed(myGen, connectFailed = false))
     }
 
     @Synchronized
@@ -150,13 +156,17 @@ class BridgeClient(
                 is Ev.Closed -> if (ev.gen == gen && !closed) {
                     if (lostAt == null) lostAt = now
                     retryAt = now + RETRY_MS
-                    // Hiç bağlanamadıysak "reddedildi" (güvenlik duvarı ipucu); önceden bağlıydıysak PC kapanmıştır.
-                    setState(if (ev.refused && !everConnected) LinkState.REFUSED else LinkState.LOST)
+                    setState(when {
+                        !ev.connectFailed || everConnected -> LinkState.LOST   // önceden bağlıydık: PC kapandı/koptu
+                        beaconHeard(now) -> LinkState.REFUSED                  // PC görünüyor ama bağlanılamıyor
+                        else -> LinkState.UNREACHABLE
+                    })
                 }
             }
         }
         if (closed) return
         if (state == LinkState.CONNECTED && now - lastMessageAt > SILENCE_MS) {
+            if (lostAt == null) lostAt = lastMessageAt          // temizleme son mesajdan sayılır
             try { socket?.close() } catch (_: IOException) {}   // okuyucu Closed olayı üretecek
         }
         val lost = lostAt
@@ -166,9 +176,14 @@ class BridgeClient(
             listener.onSubtitle("")
             listener.onFreeze(false)
         }
-        if ((state == LinkState.LOST || state == LinkState.REFUSED) && now >= retryAt) {
+        if ((state == LinkState.LOST || state == LinkState.REFUSED || state == LinkState.UNREACHABLE) && now >= retryAt) {
             startConnect(retry = true)
         }
+    }
+
+    private fun beaconHeard(now: Long): Boolean {
+        val t = beaconAt[host ?: return false] ?: return false
+        return now - t <= BEACON_FRESH_MS
     }
 
     private fun handle(msg: Msg, now: Long) {
@@ -189,7 +204,8 @@ class BridgeClient(
     companion object {
         const val RETRY_MS = 2000L
         const val CLEAR_MS = 3000L
-        const val SILENCE_MS = 7000L
+        const val SILENCE_MS = 4500L
+        const val BEACON_FRESH_MS = 5000L
     }
 }
 
