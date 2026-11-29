@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 320x180 Leanback banner: koyu zemin, mavi "N" ve alt çizgi -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp" android:height="180dp"
+    android:viewportWidth="320" android:viewportHeight="180">
+    <path android:fillColor="#0E1116" android:pathData="M0,0h320v180h-320z" />
+    <path android:fillColor="#4C8DFF" android:pathData="M120,40h18l44,64v-64h18v100h-18l-44,-64v64h-18z" />
+    <path android:fillColor="#FFD84D" android:pathData="M100,150h120v8h-120z" />
+</vector>
