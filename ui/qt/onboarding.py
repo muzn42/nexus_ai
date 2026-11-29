@@ -1,5 +1,5 @@
 """
-NEXUS AI — İlk Kullanım Sihirbazı (Onboarding)
+NEXUS TV — İlk Kullanım Sihirbazı (Onboarding)
 
 Amaç: hiçbir şey bilmeyen birinin 60 saniyede çalışır hale gelmesi.
 Üç adım, her adımda tek karar:
@@ -36,7 +36,7 @@ class OnboardingWindow(FramelessWindow):
 
     def __init__(self, controller, parent=None, help_mode=False):
         super().__init__(
-            "Kullanım Kılavuzu" if help_mode else "NEXUS AI'a Hoş Geldiniz",
+            "Kullanım Kılavuzu" if help_mode else "NEXUS TV'a Hoş Geldiniz",
             "Her şeyi buradan öğrenebilirsiniz" if help_mode else "Adım adım hazır",
             width=760, height=660, show_max=False)
         self.c = controller

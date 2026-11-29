@@ -1,5 +1,5 @@
 """
-NEXUS AI v3 — Çift Hızlı (Altyazı Öncelikli) Çok Modlu Çeviri Hattı (Pipeline)
+NEXUS TV v3 — Çift Hızlı (Altyazı Öncelikli) Çok Modlu Çeviri Hattı (Pipeline)
 
 Üç çalışma modu:
   - full_patch    : Hem altyazılar hem oyundaki tüm yazılar (menü, telefon, görev, ipucu)

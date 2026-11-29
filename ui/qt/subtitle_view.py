@@ -1,5 +1,5 @@
 """
-NEXUS AI — Altyazı Görünümü (SubtitleView)
+NEXUS TV — Altyazı Görünümü (SubtitleView)
 
 QPainter ile çizilen, dış çizgili (outline) ve yumuşak gölgeli altyazı.
 Tkinter sürümünde her harf için ~80 ayrı text nesnesi çiziliyordu; burada

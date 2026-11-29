@@ -1,5 +1,5 @@
 """
-NEXUS AI — Sözlük (Oyun Veritabanı) Kataloğu
+NEXUS TV — Sözlük (Oyun Veritabanı) Kataloğu
 
 Kullanıcının "Sözlük Kütüphanesi" ekranının arkasındaki mantık:
   - Yerel `data/*.db` dosyalarını otomatik keşfeder ve kaydeder

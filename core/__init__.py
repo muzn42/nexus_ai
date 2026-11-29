@@ -1,1 +1,1 @@
-# NEXUS AI v2 — Core Module
+# NEXUS TV v2 — Core Module

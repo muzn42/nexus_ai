@@ -72,3 +72,10 @@ conversations/*.jsonl
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Ajan çalışma alanı ve Android TV uygulaması derleme çıktıları
+.superpowers/
+android/nexus-tv/.gradle/
+android/nexus-tv/local.properties
+*.jks
+logs/

@@ -1,5 +1,5 @@
 """
-NEXUS AI — Ana Ekran
+NEXUS TV — Ana Ekran
 
 İlk kez açan birinin hiçbir şey bilmeden ilerleyebileceği numaralı akış:
   1) Görüntü kaynağı  2) Çeviri alanı  3) Sözlük  4) Çeviri motoru
@@ -33,7 +33,7 @@ class MainWindow(FramelessWindow):
     """Uygulamanın ana penceresi."""
 
     def __init__(self, controller):
-        super().__init__("NEXUS AI", "Hızlı Oyun Çeviri Asistanı",
+        super().__init__("NEXUS TV", "Hızlı Oyun Çeviri Asistanı",
                          width=760, height=900)
         self.c = controller
         self._cameras = []

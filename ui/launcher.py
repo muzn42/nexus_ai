@@ -1,5 +1,5 @@
 """
-NEXUS AI v2 — Başlatıcı Ekranı (Launcher)
+NEXUS TV v2 — Başlatıcı Ekranı (Launcher)
 Modernize edilmiş launcher: DB yükleme durumu progress bar, motor durumu göstergesi.
 """
 import os
@@ -51,7 +51,7 @@ def list_available_cameras(max_check=3):
 
 
 class StartupScreen:
-    """Modernize edilmiş NEXUS AI Başlatıcı Penceresi."""
+    """Modernize edilmiş NEXUS TV Başlatıcı Penceresi."""
 
     def __init__(self, app_instance):
         self.app = app_instance

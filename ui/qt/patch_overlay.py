@@ -1,5 +1,5 @@
 """
-NEXUS AI v3 — Canlı Yama Katmanı (PatchOverlayWindow)
+NEXUS TV v3 — Canlı Yama Katmanı (PatchOverlayWindow)
 
 Oyunun tamamının üstünde duran, fare tıklamalarını %100 oyuna geçiren
 (click-through) şeffaf tam ekran katman.
@@ -99,7 +99,7 @@ class PatchOverlayWindow(QWidget):
 
     def __init__(self, font_family: str = "Segoe UI"):
         super().__init__()
-        self.setWindowTitle("NEXUS AI Patch Overlay")
+        self.setWindowTitle("NEXUS TV Patch Overlay")
         self.setWindowFlags(
             Qt.Window
             | Qt.FramelessWindowHint

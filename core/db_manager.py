@@ -1,5 +1,5 @@
 """
-NEXUS AI v3 — Veritabanı Yöneticisi
+NEXUS TV v3 — Veritabanı Yöneticisi
 SQLite çeviri veritabanını yükler, O(1) normalize hash + kelime kovası indeksiyle
 milisaniye altı (<1.5 ms) sorgular ve otomatik öğrenme ile yerel DB'ye kaydeder.
 """

@@ -1,5 +1,5 @@
 """
-NEXUS AI v2 — Özel Widget Bileşenleri
+NEXUS TV v2 — Özel Widget Bileşenleri
 StrokeLabel (dış çizgili metin) ve ToolTip.
 """
 import tkinter as tk

@@ -1,5 +1,5 @@
 """
-NEXUS AI — Ayarlar Penceresi
+NEXUS TV — Ayarlar Penceresi
 
 Beş sekme, her biri tek konu:
   Görünüm   → altyazı stili + CANLI önizleme

@@ -1,5 +1,5 @@
 """
-NEXUS AI — Görüntü Yakalama Katmanı
+NEXUS TV — Görüntü Yakalama Katmanı
 
 İki kaynak: PC ekranı ve kamera / capture card.
 

@@ -1,5 +1,5 @@
 """
-NEXUS AI v2 — Ayarlar Penceresi
+NEXUS TV v2 — Ayarlar Penceresi
 TranslationApp'tan ayrılmış, bağımsız ayarlar diyaloğu.
 """
 import os

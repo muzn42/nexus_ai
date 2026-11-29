@@ -1,5 +1,5 @@
 """
-NEXUS AI — Qt Uygulama Girişi
+NEXUS TV — Qt Uygulama Girişi
 
 Sorumluluklar:
   - QApplication + yüksek DPI + stil sayfası
@@ -81,8 +81,8 @@ def main() -> int:
         pass
 
     app = QApplication(sys.argv)
-    app.setApplicationName("NEXUS AI")
-    app.setApplicationDisplayName("NEXUS AI")
+    app.setApplicationName("NEXUS TV")
+    app.setApplicationDisplayName("NEXUS TV")
     app.setOrganizationName("NexusAI")
     app.setFont(QFont(F.FAMILY, 10))
     app.setStyleSheet(qss())

@@ -1,5 +1,5 @@
 """
-NEXUS AI — Chiaki-ng (PS5 Uzaktan Oynatma) Yardımcısı
+NEXUS TV — Chiaki-ng (PS5 Uzaktan Oynatma) Yardımcısı
 
 Amaç: PS5'te oyunu kendi dilinde oynayacak kullanıcının, PS5 görüntüsünü
 bilgisayara getirmesini KOLAYLAŞTIRMAK.

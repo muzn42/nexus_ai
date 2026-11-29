@@ -1,13 +1,13 @@
-# NEXUS AI — Başka Bilgisayara Kurulum
+# NEXUS TV — Başka Bilgisayara Kurulum
 
 Python veya başka bir şey kurmanız **gerekmez**. Her şey (Python, PaddleOCR, CUDA/cuDNN, OCR modelleri, sözlükler) paketin içindedir.
 
 ## 1. Kurulum
 
-1. `NEXUS-AI-<tarih>-win64.zip` dosyasını **yazılabilir** bir klasöre çıkarın, örn. `D:\Oyunlar\NEXUS AI` veya Masaüstü.
-   - `C:\Program Files` içine çıkarmayın. Çıkarırsanız da çalışır, ancak ayarlarınız ve önbellek `%APPDATA%\NEXUS AI` klasörüne yazılır.
-   - Klasör yolunda Türkçe karakter olabilir. Yine de sorun yaşarsanız `D:\NEXUS AI` gibi basit bir yol deneyin.
-2. `NEXUS AI\NEXUS AI.exe` dosyasını çalıştırın.
+1. `NEXUS-AI-<tarih>-win64.zip` dosyasını **yazılabilir** bir klasöre çıkarın, örn. `D:\Oyunlar\NEXUS TV` veya Masaüstü.
+   - `C:\Program Files` içine çıkarmayın. Çıkarırsanız da çalışır, ancak ayarlarınız ve önbellek `%APPDATA%\NEXUS TV` klasörüne yazılır.
+   - Klasör yolunda Türkçe karakter olabilir. Yine de sorun yaşarsanız `D:\NEXUS TV` gibi basit bir yol deneyin.
+2. `NEXUS TV\NEXUS TV.exe` dosyasını çalıştırın.
    - Windows SmartScreen "Windows bilgisayarınızı korudu" uyarısı verirse **Ek bilgi → Yine de çalıştır** seçin. Exe imzasız olduğu için bu uyarı normaldir.
 3. İlk açılışta tanıtım ekranı gelir; çeviri motoru olarak Groq'u seçin. Sonra `F11` (Ayarlar) → **Çeviri** → **API anahtarları** → **Groq** alanına anahtarınızı girin (ücretsiz: https://console.groq.com/keys).
    - Anahtar paketin içinde **gelmez**. Her kullanıcı kendi anahtarını girer.
@@ -30,7 +30,7 @@ Tek bir paket hem NVIDIA'lı hem NVIDIA'sız bilgisayarda çalışır:
 
 - `F9` başlat/durdur · `F6` mod değiştir (Tam Yama / Hibrit / Sadece Altyazı) · `F7` dondur ve oku
 - `F8` kilit · `F10` alanı yeniden seç · `F11` ayarlar · `F12` çıkış
-- PS5 + capture card: Görüntüyü PotPlayer/OBS önizlemesinde açın. NEXUS AI'da kaynak olarak **Pencere** seçip o pencereyi gösterin.
+- PS5 + capture card: Görüntüyü PotPlayer/OBS önizlemesinde açın. NEXUS TV'da kaynak olarak **Pencere** seçip o pencereyi gösterin.
 
 ## 4. Dosyalar nerede?
 
@@ -45,7 +45,7 @@ Güncelleme yaparken yeni zip'i aynı yere çıkarın ve `_internal` klasörün�
 
 ## 5. Sorun giderme
 
-- **Program açılmıyor / hemen kapanıyor:** `NEXUS AI (Konsol).exe` dosyasını çalıştırın. Hata mesajı konsolda görünür. Ayrıca `logs\nexus.log` dosyasına bakın.
+- **Program açılmıyor / hemen kapanıyor:** `NEXUS TV (Konsol).exe` dosyasını çalıştırın. Hata mesajı konsolda görünür. Ayrıca `logs\nexus.log` dosyasına bakın.
 - **Çeviri gelmiyor:** API anahtarını Ayarlar → Çeviri sekmesinden kontrol edin. İnternet bağlantınızın olduğundan emin olun.
 - **GPU kullanılmıyor:** Sürücüyü güncelleyin. Günlükte `CPU'ya dönülüyor` yazıyorsa yanındaki hata mesajına bakın.
 - **Argos Translate (Çevrimdışı) motoru:** Bu pakette yoktur (çok büyük). Groq / Gemini / Google motorlarını kullanın.

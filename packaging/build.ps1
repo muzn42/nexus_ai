@@ -1,5 +1,5 @@
 ﻿<#
-NEXUS AI — Windows dağıtım paketi derleyici.
+NEXUS TV — Windows dağıtım paketi derleyici.
 
 Kullanım (depo kökünden veya herhangi bir yerden):
     powershell -ExecutionPolicy Bypass -File packaging\build.ps1
@@ -7,7 +7,7 @@ Kullanım (depo kökünden veya herhangi bir yerden):
     powershell -ExecutionPolicy Bypass -File packaging\build.ps1 -Clean     # önbelleği sil
 
 Çıktı:
-    packaging\dist\NEXUS AI\NEXUS AI.exe            (one-folder uygulama)
+    packaging\dist\NEXUS TV\NEXUS TV.exe            (one-folder uygulama)
     packaging\dist\NEXUS-AI-<tarih>-win64.zip       (arkadaşa gönderilecek dosya)
 
 Gereksinim: global Python 3.13 ortamında requirements.txt + paddlepaddle-gpu 3.4.0 (cu129)
@@ -27,7 +27,7 @@ $Venv = Join-Path $Pack ".venv"
 $VPy = Join-Path $Venv "Scripts\python.exe"
 $Work = Join-Path $Pack "build"
 $Dist = Join-Path $Pack "dist"
-$App = Join-Path $Dist "NEXUS AI"
+$App = Join-Path $Dist "NEXUS TV"
 
 function Step($msg) { Write-Host "`n==> $msg" -ForegroundColor Cyan }
 
@@ -101,7 +101,7 @@ if (-not $NoZip) {
     if (Test-Path $tar) {
         # bsdtar: Compress-Archive'den çok daha hızlı, 2 GB üstü dosyaları destekler
         Push-Location $Dist
-        try { & $tar -a -c -f $zip "NEXUS AI" } finally { Pop-Location }
+        try { & $tar -a -c -f $zip "NEXUS TV" } finally { Pop-Location }
         if ($LASTEXITCODE) { throw "zip oluşturulamadı" }
     } else {
         Compress-Archive -Path $App -DestinationPath $zip -CompressionLevel Optimal

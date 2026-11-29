@@ -1,5 +1,5 @@
 """
-NEXUS AI — HUD (Altyazı Katmanı)
+NEXUS TV — HUD (Altyazı Katmanı)
 
 Oyunun üstünde duran, tıklamaları oyuna geçiren şeffaf altyazı penceresi.
 
@@ -56,7 +56,7 @@ class HUDWindow(QWidget):
 
     def __init__(self, geometry: str = "1000x200+120+620"):
         super().__init__()
-        self.setWindowTitle("NEXUS AI HUD")
+        self.setWindowTitle("NEXUS TV HUD")
         self.setWindowFlags(Qt.Window | Qt.FramelessWindowHint |
                             Qt.WindowStaysOnTopHint | Qt.NoDropShadowWindowHint)
         self.setAttribute(Qt.WA_TranslucentBackground, True)

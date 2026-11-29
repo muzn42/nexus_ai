@@ -1,5 +1,5 @@
 """
-NEXUS AI v2 — HUD (Head-Up Display)
+NEXUS TV v2 — HUD (Head-Up Display)
 Ana uygulama penceresi: Şeffaf overlay, çeviri döngüsü, altyazı geçmişi,
 kaynak göstergesi, pencere konumu hatırlama.
 """
@@ -27,7 +27,7 @@ from ui.launcher import StartupScreen, select_roi_fullscreen
 
 
 class TranslationApp:
-    """NEXUS AI v2 Ana Uygulama."""
+    """NEXUS TV v2 Ana Uygulama."""
 
     def __init__(self):
         # --- Ayarları Yükle ---

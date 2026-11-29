@@ -1,5 +1,5 @@
 """
-NEXUS AI — Altyazı Alanı Seçici
+NEXUS TV — Altyazı Alanı Seçici
 
 Eski sürümde alan seçimi OpenCV'nin `selectROI` penceresiyle yapılıyordu:
 karanlık, çirkin ve Enter/C tuşlarını bilmek gerekiyordu.

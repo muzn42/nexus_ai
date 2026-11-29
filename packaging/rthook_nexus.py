@@ -1,4 +1,4 @@
-# PyInstaller runtime hook — NEXUS AI paketli sürümü için çalışma ortamı hazırlığı.
+# PyInstaller runtime hook — NEXUS TV paketli sürümü için çalışma ortamı hazırlığı.
 # main.py'den ÖNCE çalışır; uygulama kodunu değiştirmeden:
 #   1) Penceresiz exe'de (console=False) stdout/stderr None olur → logs/nexus.log'a yönlendirilir.
 #   2) PaddleX'in açılıştaki model sunucusu bağlantı kontrolünü kapatır (modeller pakette).

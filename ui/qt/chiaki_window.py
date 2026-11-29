@@ -1,5 +1,5 @@
 """
-NEXUS AI — PS5 / Chiaki-ng Penceresi
+NEXUS TV — PS5 / Chiaki-ng Penceresi
 
 PS5'te oyunu kendi dilinde oynamak isteyen biri için "önce görüntüyü
 bilgisayara getir" adımı en zor kısımdır. Bu pencere onu kolaylaştırır:

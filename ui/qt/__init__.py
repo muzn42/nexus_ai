@@ -1,1 +1,1 @@
-"""NEXUS AI — Qt tabanlı arayüz katmanı."""
+"""NEXUS TV — Qt tabanlı arayüz katmanı."""

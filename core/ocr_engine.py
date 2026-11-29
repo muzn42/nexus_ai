@@ -1,5 +1,5 @@
 """
-NEXUS AI v2 — OCR Motor Modülü
+NEXUS TV v2 — OCR Motor Modülü
 PaddleOCR 3.7+ wrapper ile temiz metin çıkarma.
 
 PP-OCRv6 için üç model boyutu desteklenir:

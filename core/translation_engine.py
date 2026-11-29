@@ -1,5 +1,5 @@
 """
-NEXUS AI v2 — Çeviri Motor Yöneticisi
+NEXUS TV v2 — Çeviri Motor Yöneticisi
 Veritabanı → Öğrenilmiş Cache → Online Motor hibrit akışı.
 Her çevirinin kaynağını izler, istatistik tutar ve sonuçları önbelleğe alır.
 """

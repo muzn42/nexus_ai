@@ -1,5 +1,5 @@
 """
-NEXUS AI v2 — Tasarım Sistemi (Design Tokens)
+NEXUS TV v2 — Tasarım Sistemi (Design Tokens)
 
 Uygulamanın TÜM görsel kararları burada. Tek kaynak: rengi, boşluğu veya
 yazı boyutunu değiştirmek istersen sadece bu dosyaya dokun.

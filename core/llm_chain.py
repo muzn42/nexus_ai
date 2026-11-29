@@ -1,5 +1,5 @@
 """
-NEXUS AI v2 — Akıllı LLM Zinciri
+NEXUS TV v2 — Akıllı LLM Zinciri
 Birden fazla OpenAI uyumlu sağlayıcıyı sırayla dener:
   - SSE (stream=True) ile ilk token gelir gelmez kısmi çeviri gösterilebilir.
   - Kayan pencere: son birkaç altyazı bağlam olarak gönderilir (çeviri tutarlılığı).

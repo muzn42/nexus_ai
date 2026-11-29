@@ -1,5 +1,5 @@
 # -*- mode: python ; coding: utf-8 -*-
-# NEXUS AI — PyInstaller one-folder spec.  Doğrudan değil, packaging/build.ps1 üzerinden çalıştırın.
+# NEXUS TV — PyInstaller one-folder spec.  Doğrudan değil, packaging/build.ps1 üzerinden çalıştırın.
 #
 # Neden one-folder (one-file değil)?
 #   * Paket ~3 GB (paddlepaddle-gpu + CUDA/cuDNN DLL'leri). One-file her açılışta bunu
@@ -128,10 +128,10 @@ ICON = os.path.join(REPO, "assets", "logo.ico")
 common = dict(debug=False, bootloader_ignore_signals=False, strip=False, upx=False,
               icon=ICON if os.path.isfile(ICON) else None)
 
-exe_gui = EXE(pyz, a.scripts, [], exclude_binaries=True, name="NEXUS AI",
+exe_gui = EXE(pyz, a.scripts, [], exclude_binaries=True, name="NEXUS TV",
               console=False, **common)
 # Sorun giderme için aynı _internal'ı paylaşan konsollu ikinci exe (çıktıyı doğrudan gösterir).
-exe_dbg = EXE(pyz, a.scripts, [], exclude_binaries=True, name="NEXUS AI (Konsol)",
+exe_dbg = EXE(pyz, a.scripts, [], exclude_binaries=True, name="NEXUS TV (Konsol)",
               console=True, **common)
 
-coll = COLLECT(exe_gui, exe_dbg, a.binaries, a.datas, strip=False, upx=False, name="NEXUS AI")
+coll = COLLECT(exe_gui, exe_dbg, a.binaries, a.datas, strip=False, upx=False, name="NEXUS TV")

@@ -1,5 +1,5 @@
 """
-NEXUS AI v3 — Satır İçi Tuş İkonları (Button Icons)
+NEXUS TV v3 — Satır İçi Tuş İkonları (Button Icons)
 
 Tam yama modunda buzlu cam yaması "Press R2 to fire" gibi ipuçlarındaki
 PlayStation/Xbox tuş ikonlarını da örter. Bu modül OCR kelime kutularından

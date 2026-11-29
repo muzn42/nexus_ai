@@ -1,5 +1,5 @@
 """
-NEXUS AI — Sözlük Kütüphanesi
+NEXUS TV — Sözlük Kütüphanesi
 
 Tek ekranda: kütüphane listesi, sözlük detayları, indirme, dosyadan yükleme
 ve sözlük içinde iki dilli arama.

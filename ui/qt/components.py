@@ -1,5 +1,5 @@
 """
-NEXUS AI — Yeniden kullanılabilir Qt bileşenleri
+NEXUS TV — Yeniden kullanılabilir Qt bileşenleri
 
 Tasarım kuralı: her bileşen tek iş yapar, tema değerlerini core.theme'den alır.
 Hiçbir bileşen kendi rengini/sayısını uydurmaz.
@@ -151,7 +151,7 @@ class TitleBar(QWidget):
     Sadece gerekli üç düğme: küçült, büyüt, kapat.
     """
 
-    def __init__(self, window, title="NEXUS AI", subtitle="", show_max=True):
+    def __init__(self, window, title="NEXUS TV", subtitle="", show_max=True):
         super().__init__(window)
         self._win = window
         self._drag = None
@@ -231,7 +231,7 @@ class TitleBar(QWidget):
 class FramelessWindow(QWidget):
     """Çerçevesiz, kendi başlık çubuğu olan pencere tabanı."""
 
-    def __init__(self, title="NEXUS AI", subtitle="", width=1000, height=700,
+    def __init__(self, title="NEXUS TV", subtitle="", width=1000, height=700,
                  resizable=True, show_max=True):
         super().__init__()
         self.setWindowTitle(title)

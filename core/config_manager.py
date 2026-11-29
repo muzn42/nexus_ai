@@ -1,5 +1,5 @@
 """
-NEXUS AI v2 — Yapılandırma ve Ayar Yöneticisi
+NEXUS TV v2 — Yapılandırma ve Ayar Yöneticisi
 Profil koordinatları ve uygulama ayarlarının kalıcı olarak disk'e
 kaydedilip okunmasından sorumlu modül.
 """
@@ -12,7 +12,7 @@ import shutil
 # Geliştirmede (python main.py) her şey depo kökündedir.
 # Paketli (PyInstaller) sürümde:
 #   BUNDLE_DIR → salt-okunur paket içi (_internal: kod, OCR modelleri)
-#   BASE_DIR   → yazılabilir kullanıcı alanı (exe'nin yanı; yazılamıyorsa %APPDATA%\NEXUS AI)
+#   BASE_DIR   → yazılabilir kullanıcı alanı (exe'nin yanı; yazılamıyorsa %APPDATA%\NEXUS TV)
 _SEED_DIRS = ("config", "data", "assets", "tools")
 
 
@@ -52,13 +52,13 @@ def _resolve_dirs() -> tuple:
         return root, root
     bundle = getattr(sys, "_MEIPASS", os.path.dirname(sys.executable))
     exe_dir = os.path.dirname(os.path.abspath(sys.executable))
-    override = os.environ.get("NEXUS_HOME", "").strip()
+    override = os.environ.get("NEXUS_TV_HOME", "").strip()
     if override and _is_writable_dir(override):
         _seed_user_dir(exe_dir, override)
         return override, bundle
     if _is_writable_dir(exe_dir):
         return exe_dir, bundle
-    user_dir = os.path.join(os.environ.get("APPDATA") or os.path.expanduser("~"), "NEXUS AI")
+    user_dir = os.path.join(os.environ.get("APPDATA") or os.path.expanduser("~"), "NEXUS TV")
     os.makedirs(user_dir, exist_ok=True)
     _seed_user_dir(exe_dir, user_dir)
     return user_dir, bundle
@@ -74,7 +74,7 @@ PROFILES_FILE = os.path.join(CONFIG_DIR, "profiles.json")
 SETTINGS_FILE = os.path.join(CONFIG_DIR, "settings.json")
 LOGO_PATH = os.path.join(ASSETS_DIR, "logo.ico")
 
-APP_NAME = "NEXUS AI"
+APP_NAME = "NEXUS TV"
 APP_VERSION = "2.0"
 
 # --- VARSAYILAN AYARLAR ---

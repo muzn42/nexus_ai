@@ -1,5 +1,5 @@
 """
-NEXUS AI — Windows Pencere Yardımcıları
+NEXUS TV — Windows Pencere Yardımcıları
 
 İki kritik işlev:
 

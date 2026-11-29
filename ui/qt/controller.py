@@ -1,5 +1,5 @@
 """
-NEXUS AI — Uygulama Denetleyicisi
+NEXUS TV — Uygulama Denetleyicisi
 
 Tüm motorları (OCR, sözlük, çeviri, hat) tek yerde tutar ve arayüze
 signal'lerle haber verir. Arayüz pencereleri birbirinden bağımsız kalır;

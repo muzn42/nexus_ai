@@ -1,5 +1,5 @@
 """
-NEXUS AI v3 — Kutu Takipçisi ve Kararlılık Motoru (BoxTracker)
+NEXUS TV v3 — Kutu Takipçisi ve Kararlılık Motoru (BoxTracker)
 
 Görevi:
   1. Ekranda tespit edilen metin kutularını kareler arasında IoU + metin

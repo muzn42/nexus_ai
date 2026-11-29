@@ -1,5 +1,5 @@
 """
-NEXUS AI v3 — Oyun Metni Filtresi, Bölge Sınıflandırıcı ve Bukalemun Stil Analizcisi
+NEXUS TV v3 — Oyun Metni Filtresi, Bölge Sınıflandırıcı ve Bukalemun Stil Analizcisi
 
 Görevi:
   1. Mini-harita yön harfleri, tek harfli tuş ikonları ve salt sayı/para gibi

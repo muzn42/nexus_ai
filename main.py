@@ -1,5 +1,5 @@
 """
-NEXUS AI v2 — Giriş Noktası
+NEXUS TV v2 — Giriş Noktası
 
 Uygulamayı başlatır. Arayüz PySide6 (Qt) tabanlıdır.
 Eski Tkinter sürümü için: ui/hud.py (yedek olarak duruyor).
