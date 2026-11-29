@@ -4,7 +4,7 @@ Depodaki config/settings.json kullanıcının gerçek API anahtarlarını içere
 ASLA kopyalanmaz. settings.json, core.config_manager.DEFAULT_SETTINGS'ten sıfırdan üretilir
 ve anahtar alanları boş olduğu doğrulanır (AGENTS.md değişmez kural 6).
 
-Kullanım: python make_default_config.py <repo> <hedef_config_klasörü>
+Kullanım: python make_default_config.py <repo> <hedef_config_klasörü> [--db gta6_ceviri.db]
 """
 import json
 import os
@@ -22,9 +22,11 @@ def main(repo: str, out_dir: str) -> int:
     settings = dict(DEFAULT_SETTINGS)
     for k in KEY_FIELDS:
         settings[k] = ""
-    # Sözlük DB'si varsayılan olarak pakette yok → çeviri AI zinciriyle yapılır.
-    # --with-db verilirse göreli yol (SettingsManager.load() BASE_DIR'e göre çözer).
-    if "--with-db" in sys.argv:
+    # --db <dosya>: pakete konan sözlük varsayılan seçilir (NEXUS TV: gta6_ceviri.db).
+    # Verilmezse sözlüksüz (yalnız AI zinciri). Yol göreli (SettingsManager.load() BASE_DIR'e göre çözer).
+    if "--db" in sys.argv and sys.argv.index("--db") + 1 < len(sys.argv):
+        settings["db_path"] = "data/" + os.path.basename(sys.argv[sys.argv.index("--db") + 1])
+    elif "--with-db" in sys.argv:
         settings["db_path"] = "data/" + os.path.basename(settings.get("db_path") or "rdr2_ceviri.db")
     else:
         settings["db_path"] = ""

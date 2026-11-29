@@ -18,6 +18,7 @@ PS5 ──HDMI──────────────► TV (oyun, orijinal k
 ## 1. Bilgisayar (bir kerelik)
 
 1. Paketi bir klasöre çıkarın, `NEXUS TV.exe`yi açın. `KURULUM.md`deki adımlarla API anahtarlarınızı girin.
+   GTA 6 sözlüğü pakette gelir ve seçili olarak açılır (sözlükte olan satırlar anında, diğerleri yapay zekayla çevrilir).
 2. Chiaki-ng ile PS5'e bağlanın (NEXUS TV'deki Chiaki yardımcısı yol gösterir).
 3. NEXUS TV'de kaynak olarak **Chiaki penceresini** seçin. Pencere ekranda **görünür** kalmalı
    (küçültmeyin, üstüne başka pencere gelmesin; ikinci monitör ya da ekranın bir köşesi yeterli).

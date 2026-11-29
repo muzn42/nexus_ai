@@ -61,18 +61,18 @@ try {
 
 # 3) Yazılabilir kullanıcı verisi exe'nin yanına (paket içine değil)
 Step "config / data / assets kopyalanıyor"
-$cfgArgs = @((Join-Path $Pack "make_default_config.py"), $Repo, (Join-Path $App "config"))
-if ($WithDictionaries) { $cfgArgs += "--with-db" }
+# NEXUS TV: GTA 6 sözlüğü her zaman pakette ve varsayılan seçili (arkadaşlar GTA 6 oynuyor)
+$cfgArgs = @((Join-Path $Pack "make_default_config.py"), $Repo, (Join-Path $App "config"), "--db", "gta6_ceviri.db")
 & $VPy @cfgArgs
 if ($LASTEXITCODE) { throw "Temiz config üretilemedi" }
 
 $DataOut = Join-Path $App "data"
 New-Item -ItemType Directory -Force $DataOut | Out-Null
-# Sözlük DB'leri pakete KONULMAZ (kullanıcı kararı: çeviri AI ile yapılır). data\ boş gelir;
-# translation_cache.db orada çalışma anında oluşur. İstenirse -WithDictionaries ile eklenir.
+# GTA 6 sözlüğü (gta6_ceviri.db) her zaman pakete girer; diğer sözlükler yalnız -WithDictionaries ile.
 # translation_cache.db (kişisel önbellek), nvdia_api.txt (sır), argos modeli asla kopyalanmaz.
+Copy-Item (Join-Path $Repo "data\gta6_ceviri.db") $DataOut -Force
 if ($WithDictionaries) {
-    $Dbs = @("gta6_ceviri.db", "nexus_golden.db", "oyun_ceviri.db") +
+    $Dbs = @("nexus_golden.db", "oyun_ceviri.db") +
            (Get-ChildItem (Join-Path $Repo "data") -Filter "rdr2_ceviri*.db" | ForEach-Object Name)
     foreach ($db in $Dbs) {
         $src = Join-Path $Repo "data\$db"
@@ -110,6 +110,7 @@ if (-not $NoApk) {
 Step "Güvenlik kontrolü"
 $bad = Get-ChildItem $App -Recurse -File -Include ".env", "*.env", "nvdia_api.txt", "translation_cache.db"
 if ($bad) { throw "Dağıtımda olmaması gereken dosya: $($bad.FullName -join ', ')" }
+if (-not (Test-Path (Join-Path $DataOut "gta6_ceviri.db"))) { throw "GTA 6 sözlüğü pakette yok!" }
 $keyHits = Select-String -Path (Join-Path $App "config\*.json") -Pattern '"(groq|gemini|evren)_api_key"\s*:\s*"[^"]+"'
 if ($keyHits) { throw "config içinde API anahtarı bulundu!" }
 
