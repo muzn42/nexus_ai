@@ -17,10 +17,11 @@ import time
 from core.tv_protocol import PROTOCOL_VERSION, build_messages, dumps_line
 
 DEFAULT_PORT = 47820
+BEACON_PORT = 47821       # TV bu sabit portu dinler; TCP portu beacon içeriğinde gider
 _PRIVATE_NETS = [ipaddress.ip_network(n) for n in
                  ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "127.0.0.0/8")]
 _MIN_FRAME_GAP = 0.05      # saniyede en fazla ~20 kare mesajı
-_PING_EVERY = 2.0
+_PING_EVERY = 1.0          # TV 4.5 sn sessizlikte bağlantıyı kopmuş sayar
 _SEND_TIMEOUT = 2.0
 _BEACON_EVERY = 1.0
 _KINDS = ("frame", "subtitle", "freeze")
@@ -96,6 +97,7 @@ class TvBridge:
         self.port = int(port)
         self.name = name or socket.gethostname()
         self.app_version = app_version
+        self.beacon_port = BEACON_PORT
         self._beacon_on = beacon
         self._srv = None
         self._stop = threading.Event()
@@ -285,50 +287,57 @@ class TvBridge:
                 pass
 
     def _send_loop(self):
-        last_ping = 0.0
+        state = {"last_ping": 0.0}
         while not self._stop.is_set():
             self._wake.wait(0.25)
             self._wake.clear()
             if self._stop.is_set():
                 break
-            now = time.time()
-            wait = _MIN_FRAME_GAP - (now - self._last_frame_ts)
-            if wait > 0 and self._pending["frame"]:
-                time.sleep(wait)
-            with self._lock:
-                snap_ver = dict(self._ver)
-                new_frame = self._pending["frame"]
-                frame_args = self._frame_args
-                subtitle = self._subtitle
-                freeze = self._freeze
-                for k in _KINDS:
-                    self._pending[k] = False
-                if new_frame:
-                    self._seq += 1
-                seq = self._seq
-                conns = list(self._conns)
-            sent_frame = False
+            try:
+                self._send_once(state)
+            except Exception as e:  # tek bir beklenmedik hata gönderimi kalıcı olarak durdurmasın
+                self._error(f"gönderim hatası: {e!r}")
+                time.sleep(0.05)
+
+    def _send_once(self, state: dict):
+        now = time.time()
+        wait = _MIN_FRAME_GAP - (now - self._last_frame_ts)
+        if wait > 0 and self._pending["frame"]:
+            time.sleep(wait)
+        with self._lock:
+            snap_ver = dict(self._ver)
+            new_frame = self._pending["frame"]
+            frame_args = self._frame_args
+            subtitle = self._subtitle
+            freeze = self._freeze
+            for k in _KINDS:
+                self._pending[k] = False
+            if new_frame:
+                self._seq += 1
+            seq = self._seq
+            conns = list(self._conns)
+        sent_frame = False
+        for conn in conns:
+            msgs = []
+            if freeze is not None and conn.ver["freeze"] < snap_ver["freeze"]:
+                msgs.append(freeze)
+            if frame_args is not None and conn.ver["frame"] < snap_ver["frame"]:
+                boxes, mode, rect, opacity = frame_args
+                try:
+                    msgs.extend(build_messages(boxes, mode, rect, seq, opacity, conn.keys))
+                except Exception as e:  # kodlama hatası köprüyü düşürmesin
+                    self._error(f"kare kodlanamadı: {e}")
+                sent_frame = True
+            if subtitle is not None and conn.ver["subtitle"] < snap_ver["subtitle"]:
+                msgs.append(subtitle)
+            if msgs and self._send(conn, msgs):
+                conn.ver = dict(snap_ver)
+        if sent_frame:
+            self._last_frame_ts = time.time()
+        if now - state["last_ping"] >= _PING_EVERY:
+            state["last_ping"] = now
             for conn in conns:
-                msgs = []
-                if freeze is not None and conn.ver["freeze"] < snap_ver["freeze"]:
-                    msgs.append(freeze)
-                if frame_args is not None and conn.ver["frame"] < snap_ver["frame"]:
-                    boxes, mode, rect, opacity = frame_args
-                    try:
-                        msgs.extend(build_messages(boxes, mode, rect, seq, opacity, conn.keys))
-                    except Exception as e:  # kodlama hatası köprüyü düşürmesin
-                        self._error(f"kare kodlanamadı: {e}")
-                    sent_frame = True
-                if subtitle is not None and conn.ver["subtitle"] < snap_ver["subtitle"]:
-                    msgs.append(subtitle)
-                if msgs and self._send(conn, msgs):
-                    conn.ver = dict(snap_ver)
-            if sent_frame:
-                self._last_frame_ts = time.time()
-            if now - last_ping >= _PING_EVERY:
-                last_ping = now
-                for conn in conns:
-                    self._send(conn, [{"type": "ping", "t": int(time.time() * 1000)}])
+                self._send(conn, [{"type": "ping", "t": int(time.time() * 1000)}])
 
     def _beacon_loop(self):
         payload = json.dumps({"app": "nexus", "v": PROTOCOL_VERSION, "port": self.port,
@@ -345,7 +354,7 @@ class TvBridge:
                 targets, refreshed = broadcast_addresses(), time.time()
             for addr in targets:
                 try:
-                    us.sendto(payload, (addr, self.port + 1))
+                    us.sendto(payload, (addr, self.beacon_port))
                 except OSError:
                     pass
         us.close()

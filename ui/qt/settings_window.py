@@ -743,7 +743,7 @@ class SettingsWindow(FramelessWindow):
         prow = QWidget()
         ph = QHBoxLayout(prow)
         ph.setContentsMargins(0, 0, 0, 0)
-        ph.addWidget(label("Port (TCP; keşif için bir fazlası UDP)"), 1)
+        ph.addWidget(label("Port (TCP; otomatik bulma UDP 47821 sabit)"), 1)
         self.tv_port_edit = QLineEdit(str(self.c.settings.get("tv_bridge_port", 47820)))
         self.tv_port_edit.setMaximumWidth(120)
         self.tv_port_edit.editingFinished.connect(self._on_tv_port)

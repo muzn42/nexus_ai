@@ -168,3 +168,35 @@ def test_stop_closes_clients():
     s.bind(("0.0.0.0", port))  # port serbest
     s.close()
     assert b.stats()["listening"] is False
+
+
+def test_send_loop_survives_unexpected_error(bridge, monkeypatch):
+    c = _Client(bridge.port)
+    c.read_msg()
+    real = tvb.dumps_line
+    calls = {"n": 0}
+
+    def flaky(msg):
+        if msg.get("type") == "frame" and calls["n"] == 0:
+            calls["n"] += 1
+            raise TypeError("beklenmedik")
+        return real(msg)
+    monkeypatch.setattr(tvb, "dumps_line", flaky)
+    bridge.publish_boxes([_box("ilk")], "full_patch", RECT, 78)
+    time.sleep(0.3)
+    bridge.publish_boxes([_box("ikinci")], "full_patch", RECT, 78)
+    # hatadan sonra köprü bekleyen kareyi yeniden dener; sonunda "ikinci" gelmeli
+    texts, deadline = [], time.time() + 3.0
+    while time.time() < deadline and "ikinci" not in texts:
+        f = c.read_until("frame", timeout=deadline - time.time())
+        if f is None:
+            break
+        texts += [b["text"] for b in f["boxes"]]
+    assert "ikinci" in texts, texts
+    assert bridge.stats()["errors"] >= 1
+    c.close()
+
+
+def test_beacon_port_is_fixed_even_if_tcp_port_changes():
+    b = TvBridge(port=50000, beacon=False)
+    assert b.beacon_port == 47821
