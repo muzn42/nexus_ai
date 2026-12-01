@@ -31,6 +31,10 @@ def main(repo: str, out_dir: str) -> int:
     else:
         settings["db_path"] = ""
     settings["onboarding_done"] = False
+    # NEXUS TV paketi: çeviri Groq'lu Akıllı Zincir, TV'ye gönderme baştan açık, tam yama modu
+    settings["fallback_engine"] = "Akıllı Zincir (GPT-OSS → Gemini)"
+    settings["tv_bridge_enabled"] = True
+    settings["patch_mode"] = "full_patch"
 
     path = os.path.join(out_dir, "settings.json")
     with open(path, "w", encoding="utf-8") as f:

@@ -170,3 +170,21 @@ def test_report_goes_to_real_desktop_and_is_revealed(ctl, monkeypatch, tmp_path)
     assert seen["out"] == str(tmp_path / "OneDrive" / "Desktop")
     assert seen["revealed"] == str(tmp_path / "r.zip")
     w.close()
+
+
+def test_onboarding_offers_groq_first_with_key_field(ctl, monkeypatch):
+    # İlk açılışta Groq seçilebilmeli ve anahtarı sihirbazda girilebilmeli
+    import ui.qt.onboarding as ob
+    assert "Groq" in ob.ENGINES[0][0] or "Groq" in ob.ENGINES[0][1]
+    assert ob.ENGINES[0][2] == "Akıllı Zincir (GPT-OSS → Gemini)"
+    keys = {}
+    monkeypatch.setattr(ctl.translator, "set_keys", lambda **k: keys.update(k))
+    w = ob.OnboardingWindow(ctl)
+    ctl.settings["fallback_engine"] = "Google Translate (Ücretsiz)"
+    w.groq_key_edit.setText("  gsk_test_deneme  ")
+    w._save_groq_key()
+    assert ctl.settings["groq_api_key"] == "gsk_test_deneme"
+    assert keys.get("groq_api_key") == "gsk_test_deneme"
+    assert ctl.settings["fallback_engine"] == "Akıllı Zincir (GPT-OSS → Gemini)"
+    assert ctl.translator.fallback_engine == "Akıllı Zincir (GPT-OSS → Gemini)"
+    w.close()

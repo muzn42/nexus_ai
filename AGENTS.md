@@ -35,6 +35,7 @@ Türkçe yamaları ev ağı üzerinden TV'deki saydam katmana (Android uygulamas
 | Testler | `.venv\Scripts\python.exe -m pytest tests` |
 | TV uygulaması | `android/nexus-tv/` (Kotlin, `gradlew.bat assembleDebug`) |
 | Android araçları | `D:\android` (JDK 17, SDK, emülatör `nexus_gtv`) |
+| Paket + arkadaş rehberi | `packaging\build.ps1` → `packaging\dist\NEXUS-TV-<tarih>-win64.zip` + `NEXUS TV - Kurulum Rehberi.pdf`. Rehber kaynağı `packaging/TV_KURULUM.html` (pakette `BENI OKU - Kurulum Rehberi.html`). Paket varsayılanı: Groq'lu Akıllı Zincir, TV'ye gönderme açık, GTA 6 sözlüğü seçili. |
 
 ## Mimari (TV eklentisi)
 

@@ -247,9 +247,10 @@ GUIDE_STEPS = [
                    "IP adresini bulur. Bulunamazsa IP'yi Chiaki'ye elle gir."),
     },
     {
-        "title": "Nexus AI'ı başlat",
-        "detail": ("Chiaki-ng ile oyunu aç, sonra Nexus AI'da kaynak olarak "
-                   "'PC Ekranı'nı seç. Altyazı bölgesini seçip F9'a bas."),
+        "title": "NEXUS TV'yi başlat",
+        "detail": ("Chiaki-ng ile PS5'e bağlan, sonra NEXUS TV ana ekranında "
+                   "'Pencere Seç…' ile Chiaki penceresini seçip F9'a bas. "
+                   "Chiaki penceresini küçültme, üstüne pencere açma."),
     },
 ]
 

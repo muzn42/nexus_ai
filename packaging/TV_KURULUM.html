@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEXUS TV — Kurulum ve Kullanım Rehberi</title>
+<style>
+  :root { --ink:#1b1f24; --muted:#5b6470; --line:#dde1e6; --accent:#2f6fde; --soft:#eef3fc;
+          --ok:#1f7a45; --warn:#9a5b00; --warnsoft:#fff6e6; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.6 "Segoe UI", system-ui, sans-serif; color:var(--ink); background:#fff; }
+  main { max-width:860px; margin:0 auto; padding:40px 28px 80px; }
+  h1 { font-size:30px; line-height:1.2; margin:0 0 6px; }
+  .lead { color:var(--muted); margin:0 0 28px; font-size:17px; }
+  h2 { font-size:22px; margin:44px 0 12px; padding-top:18px; border-top:1px solid var(--line);
+       break-after:avoid; }
+  h2 .n { display:inline-block; min-width:34px; height:34px; line-height:34px; text-align:center;
+          border-radius:50%; background:var(--accent); color:#fff; font-size:17px; margin-right:10px; }
+  h3 { font-size:17px; margin:24px 0 6px; break-after:avoid; }
+  p { margin:8px 0; }
+  ol, ul { padding-left:24px; margin:8px 0; }
+  li { margin:6px 0; }
+  b, strong { font-weight:600; }
+  .ui { font-weight:600; background:var(--soft); color:#1d4fa8; padding:1px 6px; border-radius:5px;
+        white-space:nowrap; }
+  code { font-family:Consolas, monospace; background:#f3f4f6; padding:1px 5px; border-radius:4px; }
+  .box { border:1px solid var(--line); border-radius:10px; padding:14px 18px; margin:14px 0;
+         break-inside:avoid; }
+  .tip { background:var(--soft); border-color:#c9d8f3; }
+  .warn { background:var(--warnsoft); border-color:#f0d59c; }
+  .box > :first-child { margin-top:0; } .box > :last-child { margin-bottom:0; }
+  .flow { font-family:Consolas, monospace; font-size:14px; background:#f6f7f9; border-radius:10px;
+          padding:14px 18px; white-space:pre; overflow-x:auto; line-height:1.5; }
+  table { width:100%; border-collapse:collapse; margin:12px 0; font-size:15px; }
+  th, td { text-align:left; vertical-align:top; padding:8px 10px; border-bottom:1px solid var(--line); }
+  th { background:#f6f7f9; font-weight:600; }
+  tr { break-inside:avoid; }
+  .check li { list-style:none; position:relative; }
+  .check li::before { content:"☐"; position:absolute; left:-22px; color:var(--muted); }
+  .toc { columns:2; font-size:15px; }
+  .toc a { color:var(--accent); text-decoration:none; }
+  a { color:var(--accent); }
+  @media print { main { padding:0; } h2 { break-before:auto; } a { color:var(--ink); } }
+</style>
+</head>
+<body>
+<main>
+
+<h1>NEXUS TV — Kurulum ve Kullanım Rehberi</h1>
+<p class="lead">PS5'i Google TV'de oynarken oyundaki İngilizce yazıların ve altyazıların
+<b>Türkçesi doğrudan oyunun üstünde</b> görünür. Görüntü kalitesi bozulmaz.</p>
+
+<div class="box tip">
+<p><b>Kısaca nasıl çalışıyor?</b> PS5 her zamanki gibi HDMI kablosuyla TV'ye bağlı kalır. Görüntü
+hiç değişmez. Bilgisayar, PS5 görüntüsünün bir kopyasını Remote Play ile (Chiaki-ng programı)
+alır, yazıları okuyup Türkçeye çevirir. Çeviriyi ev ağı üzerinden TV'deki küçük
+<b>NEXUS TV</b> uygulamasına yollar. TV uygulaması da Türkçe yazıyı oyunun üstüne çizer.</p>
+</div>
+
+<div class="flow">PS5 ──── HDMI kablosu ─────────────────────► TV  (oyun, orijinal kalite)
+ │                                               ▲
+ └─ Remote Play (Chiaki-ng) ─► Bilgisayar ───────┘  ev ağı (Wi-Fi / kablo)
+                                okur + Türkçeye çevirir    TV uygulaması üstüne çizer</div>
+
+<p><b>Kurulum bir kerelik, yaklaşık 20–30 dakika sürer.</b> Sonrasında her oyunda 1 dakikalık
+açma sırası var (bölüm 6).</p>
+
+<div class="toc">
+<ol>
+<li><a href="#gerekenler">Gerekenler</a></li>
+<li><a href="#pc">Bilgisayara NEXUS TV kurulumu</a></li>
+<li><a href="#groq">Groq anahtarı (ücretsiz çeviri)</a></li>
+<li><a href="#chiaki">Chiaki-ng (PS5 → bilgisayar)</a></li>
+<li><a href="#tv">TV'ye uygulamayı kurmak</a></li>
+<li><a href="#oyun">Her oyunda yapılacaklar</a></li>
+<li><a href="#ayarlar">Ayarlar: ne nerede?</a></li>
+<li><a href="#sorun">Sorun giderme</a></li>
+<li><a href="#sss">Sık sorulanlar</a></li>
+</ol>
+</div>
+
+<!-- ================================================================== -->
+<h2 id="gerekenler"><span class="n">1</span>Gerekenler</h2>
+<ul class="check">
+<li><b>Google TV / Android TV'li televizyon.</b> Sistemin televizyonun <b>kendi içinde</b> olması
+gerekir. Ayrı bir TV kutusu ya da Chromecast olmaz, çünkü kutu, PS5'in bağlı olduğu HDMI
+girişinin üstüne çizim yapamaz.</li>
+<li><b>PS5</b>, HDMI ile bu televizyona bağlı.</li>
+<li><b>Windows 10/11 bilgisayar.</b> NVIDIA ekran kartı varsa daha hızlı olur ama şart değil.</li>
+<li>TV, bilgisayar ve PS5 <b>aynı ev ağında</b> olmalı (aynı modem; Wi-Fi ya da kablo fark etmez).
+Bilgisayar ve PS5 için kablo daha iyidir.</li>
+<li>Bir <b>Groq hesabı</b> (ücretsiz; bölüm 3).</li>
+<li>Bir <b>PSN hesabı</b> (PS5'te zaten var).</li>
+<li>Paket: <code>NEXUS-TV-…-win64.zip</code> (bu rehberle birlikte gelen dosya).</li>
+</ul>
+
+<!-- ================================================================== -->
+<h2 id="pc"><span class="n">2</span>Bilgisayara NEXUS TV kurulumu</h2>
+<ol>
+<li>Zip dosyasını <b>sağ tık → Tümünü ayıkla</b> ile kolay bir klasöre çıkarın,
+örneğin <code>D:\NEXUS TV</code> ya da Masaüstü. <code>C:\Program Files</code> içine
+<b>çıkarmayın</b>.</li>
+<li>Klasördeki <b>NEXUS TV.exe</b> dosyasını çalıştırın.
+<ul><li>"Windows bilgisayarınızı korudu" uyarısı çıkarsa <span class="ui">Ek bilgi</span> →
+<span class="ui">Yine de çalıştır</span>. Program imzasız olduğu için bu uyarı normaldir.</li>
+<li>Antivirüs dosyayı silerse klasörü antivirüsün istisnalarına ekleyin.</li></ul></li>
+<li><b>Windows Güvenlik Duvarı</b> sorusu gelirse <b>Özel ağlar</b> kutusu işaretli olsun ve
+<span class="ui">Erişime izin ver</span>'e basın. Bu, TV'nin bilgisayara bağlanabilmesi için
+gerekir.</li>
+<li>Ev ağının Windows'ta <b>Özel</b> ağ olarak ayarlı olduğundan emin olun:
+<b>Windows Ayarlar → Ağ ve İnternet → bağlı olduğunuz Wi-Fi ya da Ethernet → Ağ profili türü →
+Özel ağ</b>. Ortak ağ seçiliyse TV bilgisayarı bulamaz.</li>
+<li>İlk açılışta <b>tanıtım sihirbazı</b> gelir:
+<ul>
+<li><b>Dil:</b> Türkçe (hazır seçili).</li>
+<li><b>Çeviri motoru:</b> en üstteki <span class="ui">Groq — Akıllı Zincir (önerilen)</span>.
+Hemen altındaki kutuya Groq anahtarınızı yapıştırıp <span class="ui">Kaydet</span>'e basın
+(anahtarı nasıl alacağınız bölüm 3'te). "Groq seçildi" yazısı çıkar.</li>
+<li><b>Altyazı alanı:</b> bu adımı <b>atlayın</b>, <span class="ui">İleri</span>'ye basın.
+Yazılar otomatik bulunur, alan seçmeye gerek yok.</li>
+<li><span class="ui">Bitir</span>.</li>
+</ul></li>
+</ol>
+<div class="box tip">
+<p><b>Hazır gelenler:</b> GTA 6 sözlüğü pakette ve seçili gelir. Sözlükte olan cümleler anında ve
+bedavaya çevrilir, olmayanları Groq çevirir. "TV'ye yama gönder" ayarı da baştan açıktır.</p>
+</div>
+
+<!-- ================================================================== -->
+<h2 id="groq"><span class="n">3</span>Groq anahtarı (ücretsiz çeviri)</h2>
+<p>Sözlükte olmayan cümleleri yapay zekâ çevirir. Bunun için ücretsiz bir Groq anahtarı gerekir.
+Kredi kartı istemez.</p>
+<ol>
+<li>Tarayıcıda <a href="https://console.groq.com/keys">https://console.groq.com/keys</a>
+adresini açın ve Google hesabınızla (ya da e-postayla) giriş yapın.</li>
+<li><span class="ui">Create API Key</span>'e basın, bir isim yazın (ör. <code>nexus</code>),
+<span class="ui">Submit</span>.</li>
+<li>Çıkan, <code>gsk_</code> ile başlayan uzun anahtarı <b>kopyalayın</b>. Bu anahtar bir daha
+gösterilmez. Kaybederseniz yenisini oluşturursunuz.</li>
+<li>Anahtarı NEXUS TV'de sihirbazdaki Groq kutusuna yapıştırıp <span class="ui">Kaydet</span>'e basın.
+Sihirbazı kapattıysanız: <b>F11 (Ayarlar) → Çeviri → API anahtarları → Groq → Kaydet</b>.</li>
+</ol>
+<div class="box warn">
+<p><b>Anahtar size özeldir.</b> Kimseyle paylaşmayın, ekran görüntüsünü atmayın. Anahtar yalnızca
+sizin bilgisayarınızda saklanır ve tanı raporuna da <b>girmez</b>.</p>
+</div>
+
+<!-- ================================================================== -->
+<h2 id="chiaki"><span class="n">4</span>Chiaki-ng (PS5 görüntüsünü bilgisayara almak)</h2>
+<p>Chiaki-ng, PS5'in ücretsiz Remote Play programıdır. PS5 görüntüyü hem TV'ye hem bilgisayara
+aynı anda verir. Oyunu TV'de, PS5 koluyla her zamanki gibi oynarsınız.</p>
+<ol>
+<li><b>PS5'te:</b> Ayarlar → Sistem → Uzaktan Oynatma →
+<b>Uzaktan Oynatmayı Etkinleştir</b>: AÇIK.</li>
+<li><b>PS5'te:</b> Ayarlar → Sistem → Güç Tasarrufu → Dinlenme Modunda Kullanılabilen Özellikler →
+<b>İnternete Bağlı Kal</b> ve <b>PS5'in Ağ Üzerinden Açılmasını Etkinleştir</b>: AÇIK.
+Bu isteğe bağlıdır; PS5'i bilgisayardan uyandırmayı sağlar.</li>
+<li><b>Bilgisayarda:</b> NEXUS TV ana ekranında <span class="ui">🎮 PS5 / Chiaki-ng</span> →
+<span class="ui">İndir</span>. Chiaki-ng'yi indirip kurun ve açın.</li>
+<li>Chiaki-ng'de PS5'iniz listede görünür. Görünmezse NEXUS TV'deki
+<span class="ui">PS5'imi Bul</span> düğmesi IP adresini bulur.</li>
+<li>İlk sefer PS5'i <b>kaydetmeniz</b> gerekir. Chiaki-ng'de PS5'e tıklayın → PSN hesabınızla
+giriş yapın. Sonra <b>PS5'te</b> Ayarlar → Sistem → Uzaktan Oynatma → <b>Cihaz Bağla</b>
+seçin ve ekranda çıkan <b>8 haneli kodu</b> Chiaki-ng'ye yazın.</li>
+<li>Chiaki-ng ayarları (dişli simgesi) önerilen değerler:
+<b>Çözünürlük 1080p</b>, <b>FPS 60</b>, kodek <b>H.265</b> (sorun olursa H.264).
+Yazılar net okunursa çeviri daha iyi olur.</li>
+<li>Bağlanınca PS5 görüntüsü bilgisayarda bir pencerede açılır. Çift ses gelmemesi için
+<b>Chiaki'nin sesini kısın</b> (Windows ses karıştırıcısından ya da Chiaki ayarlarından).</li>
+</ol>
+<div class="box warn">
+<p><b>Önemli:</b> Oyun boyunca Chiaki penceresi bilgisayarda <b>açık ve görünür</b> kalmalı.
+Pencereyi <b>simge durumuna küçültmeyin</b> ve üstüne başka pencere açmayın. Program
+yazıları bu pencereden okur; kapanan kısımları göremez. En iyisi Chiaki'yi büyük pencerede ya da
+tam ekranda bırakmaktır.</p>
+</div>
+
+<!-- ================================================================== -->
+<h2 id="tv"><span class="n">5</span>TV'ye uygulamayı kurmak (bir kerelik, ~10 dakika)</h2>
+<p><b>Evet, TV'ye küçük bir uygulama (APK) kurulur.</b> Play Store'da yoktur. USB bellek ya da
+kablo da <b>gerekmez</b>: bilgisayardaki sihirbaz uygulamayı ev ağı üzerinden TV'ye kurar.
+Uygulama paketin içindedir (<code>tv\nexus-tv.apk</code>).</p>
+
+<h3>5.1 TV'de geliştirici seçeneklerini açın</h3>
+<ol>
+<li>TV'de <b>Ayarlar → Sistem → Hakkında</b>'ya girin.</li>
+<li>Aşağıdaki <b>Android TV OS derlemesi</b> satırının üstüne gelip kumandada
+<b>OK tuşuna 7 kez</b> basın. "Artık bir geliştiricisiniz" yazısı çıkar. PIN sorarsa TV'nin
+PIN'ini girin.</li>
+<li>Geri gelin: <b>Ayarlar → Sistem → Geliştirici seçenekleri</b>.
+<ul>
+<li><b>USB hata ayıklama</b>: AÇIK.</li>
+<li><b>Kablosuz hata ayıklama</b> varsa: AÇIK. Sonra üstüne basıp <b>içine girin</b>. Bu ekranı
+açık bırakın, birazdan kullanacağız.</li>
+</ul></li>
+</ol>
+
+<h3>5.2 Bilgisayardaki kurulum sihirbazı</h3>
+<p>NEXUS TV'de <b>F11 (Ayarlar) → TV → <span class="ui">TV'ye Kur…</span></b>.
+Pencerede 4 adım vardır:</p>
+<ol>
+<li><b>Geliştirici seçenekleri</b>: yukarıda yaptınız.</li>
+<li><span class="ui">adb'yi indir (Google)</span>: bilgisayarın TV ile konuşmasını sağlayan küçük
+resmî araç (~7 MB). Bir kez indirilir.</li>
+<li><b>TV'ye bağlan.</b> TV'de hangi ekranı gördüğünüze göre ikisinden birini yapın:
+<div class="box">
+<p><b>A) TV'de "Kablosuz hata ayıklama" var (çoğu Google TV):</b></p>
+<ul>
+<li>Kablosuz hata ayıklama ekranının üstünde <b>IP adresi ve bağlantı noktası</b> yazar, ör.
+<code>192.168.1.40:41234</code>. Sihirbazda <b>TV IP adresi</b> = <code>192.168.1.40</code>,
+<b>Bağlantı portu</b> = <code>41234</code>.</li>
+<li>TV'de <b>Cihazı eşleme koduyla eşle</b>'ye basın. Yeni pencerede 6 haneli bir kod ve
+<code>192.168.1.40:37011</code> gibi bir adres çıkar. Sihirbazda <b>Eşleştirme portu</b> =
+<code>37011</code>, <b>Eşleştirme kodu</b> = 6 haneli kod.</li>
+<li>TV'deki kod penceresi açıkken <span class="ui">Eşleştir ve bağlan (Android 11+)</span>'e basın.
+Kod kısa sürede geçersiz olur; olmazsa TV'den yeni kod alıp tekrar deneyin.</li>
+</ul>
+<p><b>B) "Kablosuz hata ayıklama" yok (eski TV):</b></p>
+<ul>
+<li>Sadece <b>TV IP adresi</b>'ni yazın. IP'yi <b>TV Ayarlar → Ağ ve İnternet → bağlı ağ</b>
+ekranında görürsünüz. Diğer kutuları boş bırakın.</li>
+<li><span class="ui">Bağlan (eski TV)</span>'e basın. TV'de "USB hata ayıklamaya izin verilsin
+mi?" sorusu çıkar: <b>Bu bilgisayardan her zaman izin ver</b>'i işaretleyip
+<b>Tamam</b>'a basın. Sonra butona bir kez daha basın.</li>
+</ul>
+</div>
+Sonuçlar kutusunda <b>✓ TV'ye bağlanıldı</b> görmelisiniz.</li>
+<li><span class="ui">Kur ve başlat</span>: uygulama TV'ye kurulur, "ekranın üstünde gösterme"
+izni verilir ve TV'de uygulama açılır. Üç satırın hepsinde <b>✓</b> olmalı.
+<ul><li>TV'de <b>Play Protect</b> uyarısı çıkarsa <b>Yine de yükle</b>'yi seçin. Uygulama zararsız,
+yalnızca Play Store'dan gelmediği için uyarı verir.</li></ul></li>
+</ol>
+<div class="box tip">
+<p>Kurulum bittikten sonra TV'de <b>Kablosuz hata ayıklama</b>'yı kapatabilirsiniz; uygulama
+çalışmaya devam eder. Yeni sürüm kurarken tekrar açarsınız.</p>
+</div>
+
+<h3>5.3 TV uygulamasının ekranı</h3>
+<p>TV'de uygulama <b>Uygulamalar</b> listesinde <b>NEXUS TV</b> adıyla durur. Ekranda:</p>
+<table>
+<tr><th>Düğme / yazı</th><th>Ne işe yarar</th></tr>
+<tr><td><span class="ui">Başlat</span> / <span class="ui">Durdur</span></td>
+<td>Türkçe yazı katmanını açar veya kapatır.</td></tr>
+<tr><td><b>Bağlantı:</b></td><td><b>Bağlı ✓</b> görmelisiniz. Diğer durumlar için bölüm 8'e bakın.</td></tr>
+<tr><td><b>İzin (ekranın üstünde gösterme)</b></td><td><b>var ✓</b> olmalı.</td></tr>
+<tr><td><span class="ui">Zemin −</span> <span class="ui">Zemin +</span></td>
+<td>Yazıların arkasındaki buzlu cam zeminin koyuluğu.</td></tr>
+<tr><td><span class="ui">Yazı −</span> <span class="ui">Yazı +</span></td><td>Yazı boyutu.</td></tr>
+<tr><td><span class="ui">Hizala</span></td>
+<td>Yazılar oyundaki yerine tam oturmuyorsa ince ayar ekranı.</td></tr>
+<tr><td><b>IP adresi kutusu</b></td>
+<td><b>Boş bırakın.</b> TV bilgisayarı kendisi bulur. Yalnız bulamazsa bilgisayarın IP'sini yazıp
+<span class="ui">Kaydet</span>'e basın.</td></tr>
+</table>
+
+<!-- ================================================================== -->
+<h2 id="oyun"><span class="n">6</span>Her oyunda yapılacaklar (sırasıyla)</h2>
+<ol>
+<li><b>PS5</b>'i açın.</li>
+<li><b>Bilgisayarda Chiaki-ng</b> → PS5'e bağlanın. Görüntü bilgisayara gelsin.</li>
+<li><b>Bilgisayarda NEXUS TV:</b>
+<ul>
+<li>Ana ekranda <b>1 · Görüntü kaynağı</b> → <span class="ui">Pencere Seç…</span> → listeden
+<b>Chiaki</b> penceresini seçin. "Pencere seçildi" yazar.</li>
+<li><span class="ui">▶ Başlat</span>'a basın (ya da <b>F9</b>).</li>
+</ul></li>
+<li><b>TV'de</b>: kumandadan <b>NEXUS TV</b> uygulamasını açın → <span class="ui">Başlat</span>.
+<b>Bağlantı: Bağlı ✓</b> yazmalı.</li>
+<li><b>TV'de</b> kaynak/giriş tuşuyla <b>PS5'in HDMI girişine</b> geçin. Uygulama arkada çalışmaya
+devam eder.</li>
+<li>Oynayın. Türkçe yazılar oyunun üstünde belirir.</li>
+</ol>
+<p><b>Kapatırken:</b> TV'de NEXUS TV'yi açıp <span class="ui">Durdur</span>, bilgisayarda
+<b>F9</b> (durdur) ya da programı kapatın. TV kapanıp açıldıysa uygulamayı yeniden açıp
+<span class="ui">Başlat</span>'a basmanız gerekir.</p>
+<div class="box tip">
+<p><b>Görüntü ayarı:</b> TV'nin görüntü ayarlarında PS5 girişi için <b>Ekran boyutu / En-boy oranı:
+"Tam piksel"</b> (ya da <b>"Just Scan"</b>, "Orijinal", "1:1") seçin. Böylece yazılar oyundaki yerine
+tam oturur. Yine kayıyorsa uygulamadaki <span class="ui">Hizala</span>'yı kullanın.</p>
+</div>
+
+<!-- ================================================================== -->
+<h2 id="ayarlar"><span class="n">7</span>Ayarlar: ne nerede?</h2>
+<p>Çoğu ayar hazır gelir. Sadece <b>kalın</b> olanlarla ilgilenmeniz yeterli.</p>
+<table>
+<tr><th>Yer</th><th>Ayar</th><th>Ne yapmalı</th></tr>
+<tr><td>Ana ekran</td><td>1 · Görüntü kaynağı</td><td><b>Pencere Seç… → Chiaki</b></td></tr>
+<tr><td>Ana ekran</td><td>2 · Çeviri modu</td><td>Tam Yama (hazır). Dokunmayın.</td></tr>
+<tr><td>Ana ekran</td><td>3 · Sözlük</td><td>GTA 6 (hazır seçili). Başka oyunda
+<span class="ui">Sözlük Kütüphanesi</span>'nden değiştirilebilir.</td></tr>
+<tr><td>Ana ekran</td><td>4 · Çeviri motoru</td><td><b>Akıllı Zincir (GPT-OSS → Gemini)</b> = Groq (hazır).
+Dil: Türkçe.</td></tr>
+<tr><td>F11 → Çeviri</td><td>Groq API anahtarı</td><td><b>Anahtarınızı girin</b> (sihirbazda girdiyseniz
+zaten kayıtlı).</td></tr>
+<tr><td>F11 → TV</td><td>TV'ye yama gönder</td><td>Açık olmalı (hazır açık).</td></tr>
+<tr><td>F11 → TV</td><td>PC ekranında da yama çiz</td><td>İsteğe bağlı. Kapatırsanız Türkçe yazı yalnız
+TV'de görünür.</td></tr>
+<tr><td>F11 → TV</td><td>Port</td><td>47820 kalsın. Dokunmayın.</td></tr>
+<tr><td>F11 → TV</td><td>Bağlı TV'ler</td><td>TV bağlanınca burada adı ve gecikmesi görünür.</td></tr>
+<tr><td>F11 → OCR</td><td>Motorlar</td><td>Dokunmayın. NVIDIA yoksa program kendisi işlemciye geçer.</td></tr>
+</table>
+<p><b>Kısayollar:</b> F9 başlat/durdur · F6 mod değiştir · F7 dondur ve oku · F10 alan seç ·
+F11 ayarlar · F12 çıkış.</p>
+
+<!-- ================================================================== -->
+<h2 id="sorun"><span class="n">8</span>Sorun giderme</h2>
+<table>
+<tr><th>Gördüğünüz</th><th>Ne yapmalı</th></tr>
+<tr><td>TV: "Bilgisayar aranıyor…"</td>
+<td>Bilgisayarda NEXUS TV açık mı? F11 → TV → "TV'ye yama gönder" açık mı? TV ile bilgisayar aynı
+modeme mi bağlı? Olmazsa TV uygulamasındaki kutuya bilgisayarın IP adresini yazıp
+<span class="ui">Kaydet</span>'e basın. Bilgisayarın IP'si: Windows Ayarlar → Ağ ve İnternet →
+bağlı ağ → Özellikler → IPv4 adresi.</td></tr>
+<tr><td>TV: "Bilgisayar bulundu ama bağlanılamadı"</td>
+<td>Windows güvenlik duvarı engelliyor. Ağ profilini <b>Özel</b> yapın (bölüm 2, madde 4).
+Windows Güvenliği → Güvenlik duvarı → "Bir uygulamaya izin ver" listesinde NEXUS TV için
+<b>Özel</b> kutusunu işaretleyin.</td></tr>
+<tr><td>TV: "Bilgisayara ulaşılamıyor"</td>
+<td>Bilgisayarda NEXUS TV kapalı ya da TV'ye yazdığınız IP yanlış. IP kutusunu boşaltıp
+<span class="ui">Kaydet</span>'e basın, otomatik bulsun.</td></tr>
+<tr><td>TV: "Bağlı ✓" ama yazı çıkmıyor</td>
+<td>Bilgisayarda <span class="ui">▶ Başlat</span>'a (F9) bastınız mı? Kaynak olarak Chiaki penceresi
+seçili mi? Chiaki penceresi küçültülmüş ya da üstü kapalı mı?</td></tr>
+<tr><td>Yazılar İngilizce kalıyor ya da hiç çevrilmiyor</td>
+<td>Groq anahtarı girilmemiş ya da yanlış. F11 → Çeviri → Groq anahtarını yeniden yapıştırıp
+Kaydet. İnternet bağlantınızı kontrol edin.</td></tr>
+<tr><td>TV: "İzin: YOK"</td>
+<td>Bilgisayarda F11 → TV → TV'ye Kur… → 3. adım (bağlan), sonra 4. adım
+<span class="ui">Kur ve başlat</span>'ı tekrar yapın.</td></tr>
+<tr><td>TV: "Sürüm uyuşmuyor"</td>
+<td>TV uygulaması ile bilgisayardaki program farklı paketlerden. Yeni paketle
+<span class="ui">Kur ve başlat</span>'ı tekrar yapın.</td></tr>
+<tr><td>Sihirbaz: "TV bulunamadı"</td>
+<td>IP ve bağlantı portu doğru mu? Kablosuz hata ayıklamada port her açılışta değişir; TV
+ekranındaki güncel portu yazın.</td></tr>
+<tr><td>Sihirbaz: "Eşleştirme kodu yanlış ya da süresi doldu"</td>
+<td>TV'de <b>Cihazı eşleme koduyla eşle</b>'ye yeniden basıp yeni kodla hemen deneyin.</td></tr>
+<tr><td>Sihirbaz: "TV kurulumu engelledi (Play Protect)"</td>
+<td>TV'deki uyarıda <b>Yine de yükle</b>. Uyarı çıkmazsa TV Ayarlar → Uygulamalar → Güvenlik →
+bilinmeyen uygulamalara izin verip tekrar deneyin.</td></tr>
+<tr><td>Yazılar yanlış yerde ya da kaymış</td>
+<td>TV'de PS5 girişi için "Tam piksel / Just Scan", sonra gerekirse uygulamada
+<span class="ui">Hizala</span>.</td></tr>
+<tr><td>Türkçe yazı biraz geç geliyor</td>
+<td>Normal: Remote Play görüntüsü TV'nin biraz gerisinden gelir. Bilgisayar ve PS5'i kabloyla
+bağlamak ve Chiaki'de 60 FPS seçmek gecikmeyi azaltır.</td></tr>
+<tr><td>Program açılmıyor</td>
+<td>Klasördeki <b>NEXUS TV (Konsol).exe</b>'yi çalıştırın; hata mesajı görünür. Ekran görüntüsünü
+gönderin.</td></tr>
+</table>
+
+<div class="box tip">
+<p><b>Hâlâ olmuyorsa tanı raporu gönderin:</b> Sorunu yaşadığınız sırada bilgisayarda
+<b>F11 → TV → <span class="ui">Tanı raporu oluştur</span></b>. Masaüstüne
+<code>NEXUS_TV_tani_….zip</code> dosyası düşer ve klasörü açılır. Bu zip'i ve
+<b>TV ekranının telefonla çekilmiş bir fotoğrafını</b> gönderin. Rapora Groq anahtarınız
+<b>girmez</b>.</p>
+</div>
+
+<!-- ================================================================== -->
+<h2 id="sss"><span class="n">9</span>Sık sorulanlar</h2>
+<p><b>Görüntü kalitesi düşer mi, oyun gecikir mi?</b><br>
+Hayır. PS5 → TV kablosuna hiçbir şey girmez. Oyun her zamanki kalitede ve gecikmesiz oynanır.
+Yalnızca Türkçe yazı kısa bir süre sonra belirir.</p>
+<p><b>Kolu nereye bağlayacağım?</b><br>
+PS5'e, her zamanki gibi. Chiaki-ng'yi sadece görüntü almak için kullanıyoruz; bilgisayardan
+oynamanız gerekmez.</p>
+<p><b>Groq ücretli mi?</b><br>
+Hayır, ücretsiz katman yeterli. Dakikalık bir sınırı var. Sınır dolarsa program o an için
+Google Translate'e geçer, sonra Groq'a döner.</p>
+<p><b>Bilgisayarda başka şey yapabilir miyim?</b><br>
+Chiaki penceresinin üstünü kapatmamak şartıyla evet. İkinci bir ekran varsa Chiaki'yi orada
+açık bırakmak en rahatıdır.</p>
+<p><b>Başka oyunlarda çalışır mı?</b><br>
+Evet. Sözlük yalnız GTA 6 için hazırdır; diğer oyunlarda çeviriyi tamamen Groq yapar.</p>
+<p><b>Uygulamayı TV'den nasıl kaldırırım?</b><br>
+TV Ayarlar → Uygulamalar → NEXUS TV → Kaldır.</p>
+
+</main>
+</body>
+</html>

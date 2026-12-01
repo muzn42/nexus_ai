@@ -83,7 +83,9 @@ Copy-Item (Join-Path $Repo "assets") $App -Recurse -Force
 New-Item -ItemType Directory -Force (Join-Path $App "tools") | Out-Null
 Copy-Item (Join-Path $Repo "tools\setup_ps5_direct.bat") (Join-Path $App "tools") -Force
 Copy-Item (Join-Path $Pack "KURULUM.md") $App -Force
-Copy-Item (Join-Path $Pack "TV_KURULUM.md") $App -Force
+# Arkadaş rehberi: tarayıcıda açılan tek sayfa (en üstte görünsün diye "BENI OKU")
+$Guide = Join-Path $Pack "TV_KURULUM.html"
+Copy-Item $Guide (Join-Path $App "BENI OKU - Kurulum Rehberi.html") -Force
 
 # 3b) TV uygulaması (APK) → <paket>\tv\nexus-tv.apk (TV'ye Kur sihirbazı buradan kurar)
 if (-not $NoApk) {
@@ -117,6 +119,22 @@ if ($keyHits) { throw "config içinde API anahtarı bulundu!" }
 $sizeGB = (Get-ChildItem $App -Recurse -File | Measure-Object Length -Sum).Sum / 1GB
 $mins = ((Get-Date) - $t0).TotalMinutes
 Write-Host ("Klasör: {0}  ({1:N2} GB, {2:N1} dk)" -f $App, $sizeGB, $mins) -ForegroundColor Green
+
+# 4b) Rehberin PDF'i: zip'in İÇİNE (uygulama klasörüne) ve ayrıca gönderilsin diye zip'in yanına.
+# Edge varsa üretilir; yoksa atlanır (HTML rehber pakette zaten var).
+$edge = @("${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe",
+          "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
+$pdf = Join-Path $App "NEXUS TV - Kurulum Rehberi.pdf"
+if ($edge) {
+    if (Test-Path $pdf) { Remove-Item $pdf -Force }
+    $uri = ([System.Uri](Resolve-Path $Guide).Path).AbsoluteUri
+    $p = Start-Process $edge -ArgumentList @("--headless", "--disable-gpu", "--no-pdf-header-footer",
+        "--print-to-pdf=`"$pdf`"", $uri) -Wait -PassThru -WindowStyle Hidden
+    if (Test-Path $pdf) {
+        Copy-Item $pdf (Join-Path $Dist "NEXUS TV - Kurulum Rehberi.pdf") -Force
+        Write-Host "Rehber PDF: $pdf (+ dist kopyası)" -ForegroundColor Green
+    } else { Write-Host "Rehber PDF üretilemedi (Edge çıkış $($p.ExitCode)); HTML pakette." -ForegroundColor Yellow }
+}
 
 # 5) Zip (Inno Setup kurulu değil → taşınabilir zip; çıkarıp exe'yi çalıştırmak yeterli)
 if (-not $NoZip) {

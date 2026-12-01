@@ -12,7 +12,8 @@ Amaç: hiçbir şey bilmeyen birinin 60 saniyede çalışır hale gelmesi.
 `help_mode=True` ile aynı pencere bir kullanım kılavuzu olarak açılır.
 """
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QComboBox, QHBoxLayout, QPushButton, QVBoxLayout, QWidget
+from PySide6.QtWidgets import (QComboBox, QHBoxLayout, QLineEdit, QPushButton, QVBoxLayout,
+                               QWidget)
 
 from core.theme import C, S
 from ui.qt.components import Card, Chip, Divider, FramelessWindow, Toast, label
@@ -20,14 +21,22 @@ from ui.qt.components import Card, Chip, Divider, FramelessWindow, Toast, label
 LANGUAGES = ["Türkçe", "İngilizce", "Almanca", "Fransızca", "İspanyolca",
              "Japonca", "Rusça"]
 
+CHAIN_ENGINE = "Akıllı Zincir (GPT-OSS → Gemini)"
+GROQ_KEYS_URL = "https://console.groq.com/keys"
+
+# (görünen ad, açıklama, ayardaki motor adı)
 ENGINES = [
+    ("Groq — Akıllı Zincir (önerilen)",
+     "En hızlı ve en doğal çeviri. Ücretsiz Groq anahtarı gerekir; aşağıya yapıştırın. "
+     "Groq kotası dolarsa Google Translate'e kendiliğinden geçer.",
+     CHAIN_ENGINE),
     ("Google Translate (Ücretsiz)",
-     "Anahtar gerekmez, hemen çalışır. Başlamak için en kolayı."),
-    ("Akıllı Zincir (GPT-OSS → Gemini)",
-     "En hızlı ve en doğal çeviri. Groq anahtarı gerekir."),
-    ("Gemini AI", "Google Gemini. Kaliteli, anahtar gerekir."),
+     "Anahtar gerekmez ama çeviri daha kaba olur.",
+     "Google Translate (Ücretsiz)"),
+    ("Gemini AI", "Google Gemini. Kaliteli, Gemini anahtarı gerekir.", "Gemini AI"),
     ("Argos Translate (Çevrimdışı)",
-     "İnternetsiz çalışır, modeli bir kez indirmek gerekir."),
+     "İnternetsiz çalışır, modeli bir kez indirmek gerekir.",
+     "Argos Translate (Çevrimdışı)"),
 ]
 
 
@@ -166,14 +175,14 @@ class OnboardingWindow(FramelessWindow):
         lay.addWidget(card)
 
         eng = Card("Çeviri motoru",
-                   "Emin değilsen ilk seçenekle başla — sonra değiştirebilirsin.")
-        for name, desc in ENGINES:
+                   "Önerilen: Groq. Anahtarını yapıştırıp Kaydet'e basman yeterli.")
+        for title, desc, name in ENGINES:
             row = QWidget()
             h = QHBoxLayout(row)
             h.setContentsMargins(0, 0, 0, 0)
             col = QVBoxLayout()
             col.setSpacing(1)
-            col.addWidget(label(name, size=10, bold=True))
+            col.addWidget(label(title, size=10, bold=True))
             col.addWidget(label(desc, "muted", size=9, wrap=True))
             h.addLayout(col, 1)
             b = QPushButton("Seç")
@@ -181,13 +190,53 @@ class OnboardingWindow(FramelessWindow):
             b.clicked.connect(lambda _=False, n=name: self._pick_engine(n))
             h.addWidget(b, 0, Qt.AlignTop)
             eng.add(row)
+            if name == CHAIN_ENGINE:
+                eng.add(self._groq_key_row())
+                eng.add(Divider())
         lay.addWidget(eng)
 
         self.engine_chip = Chip(
-            f"Aktif: {self.c.settings.get('fallback_engine', ENGINES[0][0])}", "info")
+            f"Aktif: {self.c.settings.get('fallback_engine', CHAIN_ENGINE)}", "info")
         lay.addWidget(self.engine_chip, 0, Qt.AlignLeft)
         lay.addStretch(1)
         return w
+
+    def _groq_key_row(self):
+        """Groq anahtarı doğrudan sihirbazda girilir (Ayarlar'ı aramak gerekmesin)."""
+        row = QWidget()
+        v = QVBoxLayout(row)
+        v.setContentsMargins(0, 0, 0, 0)
+        v.setSpacing(4)
+        h = QHBoxLayout()
+        h.setSpacing(S.SM)
+        self.groq_key_edit = QLineEdit()
+        self.groq_key_edit.setEchoMode(QLineEdit.Password)
+        self.groq_key_edit.setPlaceholderText("Groq anahtarı: gsk_…")
+        self.groq_key_edit.setText(self.c.settings.get("groq_api_key", "") or "")
+        h.addWidget(self.groq_key_edit, 1)
+        b = QPushButton("Kaydet")
+        b.setProperty("variant", "primary")
+        b.clicked.connect(self._save_groq_key)
+        h.addWidget(b)
+        v.addLayout(h)
+        link = label(f'Anahtar al (ücretsiz): <a href="{GROQ_KEYS_URL}">{GROQ_KEYS_URL}</a>',
+                     "faint", size=9, wrap=True)
+        link.setOpenExternalLinks(True)
+        v.addWidget(link)
+        return row
+
+    def _save_groq_key(self):
+        key = self.groq_key_edit.text().strip()
+        if not key:
+            self.toast.show_message("Önce Groq anahtarını yapıştırın.", "warn")
+            self.toast._reposition()
+            return
+        self.c.settings["groq_api_key"] = key
+        self.c.save()
+        self.c.translator.set_keys(groq_api_key=key)
+        self._pick_engine(CHAIN_ENGINE)
+        self.toast.show_message("Groq anahtarı kaydedildi, Groq seçildi.", "ok")
+        self.toast._reposition()
 
     def _pick_engine(self, name):
         self.c.set_setting("fallback_engine", name)

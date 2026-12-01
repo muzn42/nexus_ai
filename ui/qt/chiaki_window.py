@@ -113,8 +113,8 @@ class ChiakiWindow(FramelessWindow):
                 guide.add(Divider())
         guide.add(Divider())
         guide.add(label(
-            "İpucu: PS5 görüntüsü bilgisayara geldikten sonra Nexus AI'da "
-            "kaynak olarak 'PC Ekranı'nı seçip altyazı alanını işaretlemen yeterli.",
+            "İpucu: PS5 görüntüsü bilgisayara geldikten sonra NEXUS TV'de "
+            "'Pencere Seç…' ile Chiaki penceresini seçmen yeterli; alan seçmek gerekmez.",
             "faint", size=9, wrap=True))
         body.addWidget(guide, 1)
         self.content_lay.addLayout(body, 1)

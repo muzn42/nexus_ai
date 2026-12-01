@@ -25,3 +25,13 @@ def test_without_db_flag_uses_ai_only(tmp_path, monkeypatch):
     monkeypatch.setattr(sys, "argv", ["x", REPO, str(tmp_path)])
     assert make_default_config.main(REPO, str(tmp_path)) == 0
     assert json.load(open(tmp_path / "settings.json", encoding="utf-8"))["db_path"] == ""
+
+
+def test_package_defaults_groq_chain_and_tv_bridge_on(tmp_path, monkeypatch):
+    # Arkadaş paketi: çeviri Groq'lu Akıllı Zincir, TV'ye gönderme baştan açık
+    monkeypatch.setattr(sys, "argv", ["x", REPO, str(tmp_path), "--db", "gta6_ceviri.db"])
+    assert make_default_config.main(REPO, str(tmp_path)) == 0
+    s = json.load(open(tmp_path / "settings.json", encoding="utf-8"))
+    assert s["fallback_engine"] == "Akıllı Zincir (GPT-OSS → Gemini)"
+    assert s["tv_bridge_enabled"] is True
+    assert s["patch_mode"] == "full_patch"
